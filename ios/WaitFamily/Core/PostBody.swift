@@ -60,7 +60,7 @@ private struct PostReader {
         var text = ""
         while position < html.count {
             if html[position] == "<", let next = scalar(at: position + 1), next == "/" || next == "!" || next == "?" || isLetter(next) {
-                append(HTMLText.decode(text))
+                append(HTMLEntities.decode(text))
                 text = ""
                 readMarkup()
             } else {
@@ -68,7 +68,7 @@ private struct PostReader {
                 position += 1
             }
         }
-        append(HTMLText.decode(text))
+        append(HTMLEntities.decode(text))
         endParagraph()
         return blocks
     }
@@ -272,14 +272,14 @@ private struct PostReader {
             } else {
                 value = word(endingAt: [">"])
             }
-            if attributes[key] == nil { attributes[key] = HTMLText.decode(value) }
+            if attributes[key] == nil { attributes[key] = HTMLEntities.decode(value) }
         }
         position += 1
         return name.first?.isLetter == true ? Tag(name: name, isClosing: isClosing, attributes: attributes) : nil
     }
 }
 
-enum HTMLText {
+enum HTMLEntities {
     private static let named: [String: String] = [
         "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ", "hellip": "…", "mdash": "—", "ndash": "–",
         "lsquo": "‘", "rsquo": "’", "ldquo": "“", "rdquo": "”", "bull": "•", "middot": "·", "copy": "©", "reg": "®",
