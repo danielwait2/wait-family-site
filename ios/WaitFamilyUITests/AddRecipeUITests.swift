@@ -8,7 +8,8 @@ final class AddRecipeUITests: XCTestCase {
     func testPasteKeepEditSendAndDelete() {
         let app = launch()
         capture("1-ways-to-add")
-        app.buttons["Paste the text"].firstMatch.tap()
+        // The row is read aloud with the line under it, so match only how it starts.
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Paste the text")).firstMatch.tap()
         let text = app.textViews.firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 5))
         text.typeText("Test Rolls\nServes 12\nIngredients\n3 cups flour\n1 cup milk\nDirections\nMix well.\nBake 20 minutes.")
