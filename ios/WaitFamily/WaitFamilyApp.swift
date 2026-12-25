@@ -5,6 +5,8 @@ struct WaitFamilyApp: App {
     @State private var store = RecipeStore()
     @State private var router = AppRouter()
     @State private var progress = CookProgress()
+    @State private var stories = RemoteList<FamilyStory> { try await RecipeAPI().familyStories() }
+    @State private var posts = RemoteList<BlogPost> { try await RecipeAPI().blogPosts() }
     @State private var saved = SavedRecipes(
         folder: .applicationSupportDirectory.appending(path: "SavedRecipes"),
         downloadPhoto: PhotoLoader.data(at:)
@@ -26,6 +28,8 @@ struct WaitFamilyApp: App {
                 .environment(router)
                 .environment(saved)
                 .environment(progress)
+                .environment(stories)
+                .environment(posts)
                 .environment(KitchenTimers.shared)
         }
     }

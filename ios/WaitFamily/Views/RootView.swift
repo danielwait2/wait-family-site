@@ -25,6 +25,13 @@ struct RootView: View {
                     SavedView().recipeDestination()
                 }
             }
+            Tab("Stories", systemImage: "text.bubble", value: AppRouter.Tab.stories) {
+                NavigationStack {
+                    StoriesView()
+                        .timerTray()
+                        .navigationDestination(for: BlogPost.self) { BlogPostView(post: $0).timerTray() }
+                }
+            }
         }
         .tint(.accent)
         .sheet(item: $router.adding) { AddRecipeView(request: $0) }
