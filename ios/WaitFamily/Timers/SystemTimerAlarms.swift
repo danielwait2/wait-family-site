@@ -9,7 +9,8 @@ extension KitchenTimers {
 
 /// Rings timers with AlarmKit, which sounds through silent mode and Focus on a locked phone.
 struct SystemTimerAlarms: TimerAlarms {
-    private var manager: AlarmManager { .shared }
+    // Not tied to the main actor, so Swift 6 lets the manager's async calls run off it.
+    private nonisolated var manager: AlarmManager { .shared }
 
     func authorize() async -> Bool {
         (try? await manager.requestAuthorization()) == .authorized

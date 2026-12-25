@@ -10,6 +10,7 @@ struct RecipeDetailView: View {
     @Environment(AppRouter.self) private var router
     @Environment(SavedRecipes.self) private var saved
     @Environment(CookProgress.self) private var progress
+    @Environment(\.dynamicTypeSize) private var textSize
     private let opened: Recipe
     @State private var section = Section.ingredients
     @State private var scale: ServingScale
@@ -135,14 +136,19 @@ struct RecipeDetailView: View {
         ].compactMap(\.self).filter { !$0.1.isEmpty }
 
         if !facts.isEmpty {
-            HStack(alignment: .top, spacing: 8) {
+            // Four columns are too narrow for the largest text sizes, so the facts stack instead.
+            let isStacked = textSize.isAccessibilitySize
+            let layout = isStacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            layout {
                 ForEach(facts, id: \.0) { name, value in
-                    VStack(spacing: 2) {
+                    VStack(alignment: isStacked ? .leading : .center, spacing: 2) {
                         Text(name).textStyle(.eyebrow).textCase(.uppercase).foregroundStyle(Color.inkFaint)
                         Text(value).textStyle(.bodyBold).foregroundStyle(Color.ink)
                     }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(isStacked ? .leading : .center)
+                    .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .center)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -197,23 +203,31 @@ struct RecipeDetailView: View {
             .overlay {
                 if isDone { Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(.white) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1) // Any larger and the number outgrows its circle.
     }
 }
 
 private struct ServingStepper: View {
     @Binding var scale: ServingScale
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 4) {
-            button("Make less", icon: "minus") { scale.decrease() }
-                .disabled(!scale.canDecrease)
-            Text(scale.label)
-                .textStyle(.bodyBold)
-                .foregroundStyle(Color.ink)
-                .frame(minWidth: 110)
-                .accessibilityIdentifier("serving-label")
-            button("Make more", icon: "plus") { scale.increase() }
-            Spacer(minLength: 8)
+        // Reset gets its own line in the largest text sizes, so "servings" isn't squeezed.
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            HStack(spacing: 4) {
+                button("Make less", icon: "minus") { scale.decrease() }
+                    .disabled(!scale.canDecrease)
+                Text(scale.label)
+                    .textStyle(.bodyBold)
+                    .foregroundStyle(Color.ink)
+                    .frame(minWidth: 110)
+                    .accessibilityIdentifier("serving-label")
+                button("Make more", icon: "plus") { scale.increase() }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if scale.isAdjusted {
                 Button("Reset") { scale.reset() }
                     .textStyle(.label)
@@ -229,6 +243,7 @@ private struct ServingStepper: View {
         Button(action: action) {
             Image(systemName: icon)
                 .fontWeight(.semibold)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1) // Any larger and the icon outgrows its circle.
                 .frame(width: Metrics.tapTarget, height: Metrics.tapTarget)
                 .foregroundStyle(Color.accentInk)
                 .background(Color.accentSoft, in: .circle)

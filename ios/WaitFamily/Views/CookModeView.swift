@@ -14,6 +14,7 @@ struct CookModeView: View {
 
     @Environment(CookProgress.self) private var progress
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var step: Int?
     @State private var showsIngredients = false
 
@@ -67,6 +68,8 @@ struct CookModeView: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 10)
+        // Like a navigation bar, this stops growing so the step keeps most of the screen.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var progressBar: some View {
@@ -100,9 +103,16 @@ struct CookModeView: View {
 
     private var buttons: some View {
         HStack(spacing: 12) {
-            Button { move(to: current - 1) } label: { Label("Back", systemImage: "chevron.left") }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(current == 0)
+            Button { move(to: current - 1) } label: {
+                // "Back" and "Next" don't fit side by side in the largest text sizes.
+                if textSize.isAccessibilitySize {
+                    Label("Back", systemImage: "chevron.left").labelStyle(.iconOnly)
+                } else {
+                    Label("Back", systemImage: "chevron.left")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle(fillsWidth: !textSize.isAccessibilitySize))
+            .disabled(current == 0)
             if isLast {
                 Button {
                     // Finished, so the recipe starts fresh next time.
@@ -155,7 +165,9 @@ struct CookModeView: View {
 
 private struct CircleIconStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.icon
+        // Keeps the title for VoiceOver, which it loses when only the icon is used.
+        Label(configuration)
+            .labelStyle(.iconOnly)
             .fontWeight(.semibold)
             .foregroundStyle(Color.ink)
             .frame(width: Metrics.tapTarget, height: Metrics.tapTarget)

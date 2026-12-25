@@ -47,12 +47,17 @@ final class CookRecipeUITests: XCTestCase {
         app.swipeDown()
         app.buttons["Start cooking"].tap()
         XCTAssertTrue(app.staticTexts["cook-step-1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Close cook mode"].exists)
         capture("5-cook-mode")
         let start = app.buttons["Start 1 min timer"].firstMatch
         for _ in 0..<12 where !start.isHittable { app.buttons["Next"].tap(); sleep(1) }
         start.tap()
         let allow = springboard.alerts.buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
+        if app.alerts["Timers need your permission"].exists {
+            turnOnAlarmsInSettings(from: app)
+            start.tap()
+        }
         XCTAssertTrue(app.staticTexts["timer-countdown"].waitForExistence(timeout: 10))
         capture("6-cook-timer")
 
@@ -66,6 +71,29 @@ final class CookRecipeUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS %@", "1 min is up")).firstMatch
         XCTAssertTrue(ringing.waitForExistence(timeout: 90))
         capture("8-ringing-on-lock-screen")
+    }
+
+    /// The iOS 27 simulator refuses alarms without ever asking, so turn them on the way our alert says to.
+    @MainActor
+    private func turnOnAlarmsInSettings(from app: XCUIApplication) {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.terminate()
+        app.alerts.buttons["Open Settings"].tap()
+        let alarms = settings.switches.matching(NSPredicate(format: "label CONTAINS[c] %@", "alarm")).firstMatch
+        if !alarms.waitForExistence(timeout: 5) {
+            // The simulator can open Settings at its first page instead of ours.
+            for name in ["Apps", "Wait Family"] {
+                let row = settings.buttons[name].firstMatch
+                for _ in 0..<6 where !row.exists || !row.isHittable { settings.swipeUp() }
+                row.tap()
+            }
+        }
+        XCTAssertTrue(alarms.waitForExistence(timeout: 10))
+        if alarms.value as? String == "0" { alarms.switches.firstMatch.tap() }
+        sleep(1)
+        XCTAssertEqual(alarms.value as? String, "1")
+        app.activate()
+        sleep(2) // Taps are lost while the app slides back in.
     }
 
     @MainActor

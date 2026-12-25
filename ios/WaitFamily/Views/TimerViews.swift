@@ -47,7 +47,7 @@ struct StepTimerButtons: View {
         isStarting = true
         Task {
             defer { isStarting = false }
-            do {
+            do throws(KitchenTimers.Problem) {
                 try await timers.start(duration, for: recipeTitle)
             } catch {
                 switch error {
@@ -70,6 +70,8 @@ struct TimerTray: View {
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 8)
+            // The tray is always on screen, so it stops growing before it crowds out the recipe.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 }

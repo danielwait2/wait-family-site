@@ -14,7 +14,7 @@ struct RecipeCard: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .padding(.top, 10)
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 if recipe.totalMinutes > 0 {
                     detail(RecipeFormat.minutes(recipe.totalMinutes), icon: "clock")
                 }
@@ -39,6 +39,7 @@ struct RecipeCard: View {
             Image(systemName: icon).imageScale(.small)
             Text(text)
         }
+        .layoutPriority(1) // On a narrow card the cook's name gives way, not the time.
     }
 
     private var spokenSummary: String {
