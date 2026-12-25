@@ -225,6 +225,10 @@ main {
   padding: 8px;
 }
 
+.footer-links {
+  display: flex;
+}
+
 .tab-bar {
   position: fixed;
   inset: auto 0 0 0;
@@ -1505,6 +1509,47 @@ main {
   white-space: pre-line;
 }
 
+/* ---------- Contact, privacy and reporting ---------- */
+
+.prose {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.prose h2 {
+  margin-top: 20px;
+}
+
+.prose ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+.prose a:not(.btn),
+.report-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose .btn {
+  justify-self: start;
+}
+
+.report-link {
+  display: inline-block;
+  padding: 8px 0;
+  font-size: 0.9375rem;
+}
+
+.recipe-report {
+  margin-top: 16px;
+  text-align: center;
+}
+
 /* ---------- Forms ---------- */
 
 form {
@@ -2009,6 +2054,7 @@ details summary {
   .scaler-note,
   .progress-reset,
   .made-this,
+  .recipe-report,
   .install-tip {
     display: none !important;
   }

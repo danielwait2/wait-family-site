@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import ReportLink from '../components/ReportLink.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { apiGet } from '../services/api.js';
 
@@ -46,6 +47,7 @@ export default function FamilyPage() {
                   <Icon name="right" size={18} />
                 </a>
               ) : null}
+              <ReportLink query={`story=${entry.id}`}>Report this story</ReportLink>
             </article>
           ))}
         </div>

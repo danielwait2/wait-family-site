@@ -14,6 +14,7 @@ import {
   setNoteStatus,
 } from "./lib/madeThis.js";
 import { renderRecipeSharePage } from "./lib/sharePreview.js";
+import { createOnce, limitPerVisitor, visitorOf } from "./lib/spamLimits.js";
 
 dotenv.config();
 
@@ -42,6 +43,16 @@ const RECIPE_CATEGORIES = [
   "appetizer",
   "other",
 ];
+const HOUR = 60 * 60 * 1000;
+const MAX_RECIPES_PER_DAY = 100;
+const MAX_RECIPE_LINES = 200;
+const MAX_LINE_LENGTH = 2000;
+const RECIPE_TEXT_LIMITS = [
+  ["title", "Title", 200],
+  ["description", "Description", 5000],
+  ["submittedBy", "Your name", 100],
+];
+const BUSY_MESSAGE = "We've had a lot sent in lately. Please try again later.";
 const BLOG_FEED_URL =
   process.env.BLOG_FEED_URL ||
   "https://phxwaitroom.blogspot.com/feeds/posts/default?alt=json&max-results=200";
@@ -274,6 +285,28 @@ const requireAdmin = (req, res, next) => {
   return next();
 };
 
+// One home can share an address, so these leave room for a whole family.
+const limitRecipes = limitPerVisitor({ max: 30, windowMs: HOUR, message: BUSY_MESSAGE });
+const limitMadeThis = limitPerVisitor({ max: 60, windowMs: HOUR, message: BUSY_MESSAGE });
+const oncePerRetry = createOnce(2 * 60 * 1000);
+
+const findTooLong = (body) => {
+  const text = RECIPE_TEXT_LIMITS.find(
+    ([field, , max]) => String(body[field] || "").trim().length > max
+  );
+  if (text) {
+    return `${text[1]} must be ${text[2]} characters or fewer`;
+  }
+  const lists = [body.ingredients, body.steps].filter(Array.isArray);
+  if (lists.some((lines) => lines.length > MAX_RECIPE_LINES)) {
+    return `Ingredients and steps can have up to ${MAX_RECIPE_LINES} lines each`;
+  }
+  if (lists.some((lines) => lines.some((line) => String(line).length > MAX_LINE_LENGTH))) {
+    return `Each ingredient or step must be ${MAX_LINE_LENGTH} characters or fewer`;
+  }
+  return null;
+};
+
 const sanitizeArray = (value, label) => {
   if (!Array.isArray(value) || !value.length) {
     throw new Error(`${label} must be a non-empty array`);
@@ -457,8 +490,12 @@ app.get("/api/recipes", async (req, res, next) => {
   }
 });
 
-app.post("/api/recipes", async (req, res, next) => {
+app.post("/api/recipes", limitRecipes, async (req, res, next) => {
   try {
+    const tooLong = findTooLong(req.body);
+    if (tooLong) {
+      return res.status(400).json({ message: tooLong });
+    }
     const title = String(req.body.title || "").trim();
     const description = String(req.body.description || "").trim();
     if (!title || !description) {
@@ -500,6 +537,35 @@ app.post("/api/recipes", async (req, res, next) => {
       return res
         .status(400)
         .json({ message: "Serves must be a positive number" });
+    }
+
+    // The same recipe again is a retry after a dropped connection.
+    const repeat = await get(
+      `SELECT id FROM recipes
+       WHERE status = 'pending' AND title = @title AND description = @description
+         AND ingredients = @ingredients AND steps = @steps
+         AND datetime(created_at) > datetime('now', '-1 day')`,
+      {
+        title,
+        description,
+        ingredients: JSON.stringify(ingredients),
+        steps: JSON.stringify(steps),
+      }
+    );
+    if (repeat) {
+      return res.status(201).json({
+        message: "Recipe submitted for review",
+        recipeId: Number(repeat.id),
+        status: "pending",
+      });
+    }
+
+    const today = await get(
+      `SELECT COUNT(*) AS total FROM recipes
+       WHERE status = 'pending' AND datetime(created_at) > datetime('now', '-1 day')`
+    );
+    if (Number(today.total) >= MAX_RECIPES_PER_DAY) {
+      return res.status(429).json({ message: BUSY_MESSAGE });
     }
 
     const result = await run(
@@ -556,15 +622,20 @@ app.get("/api/recipes/:id", async (req, res, next) => {
   }
 });
 
-app.post("/api/recipes/:id/made-this", async (req, res, next) => {
+app.post("/api/recipes/:id/made-this", limitMadeThis, async (req, res, next) => {
   const recipeId = Number.parseInt(req.params.id, 10);
   if (Number.isNaN(recipeId)) {
     return res.status(400).json({ message: "Invalid recipe id" });
   }
   try {
-    const result = await recordMadeThis(recipeId, req.body || {});
+    const { name, note } = req.body || {};
+    const retryKey = JSON.stringify([visitorOf(req), recipeId, name, note]);
+    const result = await oncePerRetry(retryKey, () => recordMadeThis(recipeId, { name, note }));
     if (!result) {
       return res.status(404).json({ message: "Recipe not found" });
+    }
+    if (result.full) {
+      return res.status(429).json({ message: BUSY_MESSAGE });
     }
     res.status(201).json(result);
   } catch (error) {

@@ -4,6 +4,7 @@ export const MADE_THIS_STATUSES = ["pending", "approved", "rejected"];
 
 const NAME_MAX = 60;
 const NOTE_MAX = 600;
+const MAX_NOTES_PER_DAY = 200;
 
 const mapNote = (row) => ({
   id: row.id,
@@ -31,26 +32,44 @@ export const listApprovedNotes = async (recipeId) =>
     )
   ).map(mapNote);
 
+const likesOf = async (recipeId) =>
+  (await get(`SELECT likes FROM recipes WHERE id = @id`, { id: recipeId })).likes;
+
 // Every "I made this" bumps the public counter right away; a name or note
-// becomes a story that waits for admin approval.
+// becomes a story that waits for admin approval. The same name and note again
+// within two minutes is a retry after a dropped connection, not a second batch.
 export const recordMadeThis = async (recipeId, { name, note }) => {
   const recipe = await get(`SELECT id, status FROM recipes WHERE id = @id`, { id: recipeId });
   if (!recipe || recipe.status !== "approved") {
     return null;
   }
-  await run(`UPDATE recipes SET likes = likes + 1 WHERE id = @id`, { id: recipeId });
 
   const cleanName = clip(name, NAME_MAX);
   const cleanNote = clip(note, NOTE_MAX);
-  if (cleanName || cleanNote) {
-    await run(
-      `INSERT INTO made_this (recipe_id, name, note) VALUES (@recipeId, @name, @note)`,
-      { recipeId, name: cleanName, note: cleanNote }
+  const notePending = Boolean(cleanName || cleanNote);
+  if (notePending) {
+    const details = { recipeId, name: cleanName, note: cleanNote };
+    const repeat = await get(
+      `SELECT id FROM made_this
+       WHERE recipe_id = @recipeId AND name IS @name AND note IS @note
+         AND datetime(created_at) > datetime('now', '-2 minutes')`,
+      details
     );
+    if (repeat) {
+      return { likes: await likesOf(recipeId), notePending };
+    }
+    const today = await get(
+      `SELECT COUNT(*) AS total FROM made_this
+       WHERE status = 'pending' AND datetime(created_at) > datetime('now', '-1 day')`
+    );
+    if (Number(today.total) >= MAX_NOTES_PER_DAY) {
+      return { full: true };
+    }
+    await run(`INSERT INTO made_this (recipe_id, name, note) VALUES (@recipeId, @name, @note)`, details);
   }
 
-  const updated = await get(`SELECT likes FROM recipes WHERE id = @id`, { id: recipeId });
-  return { likes: updated.likes, notePending: Boolean(cleanName || cleanNote) };
+  await run(`UPDATE recipes SET likes = likes + 1 WHERE id = @id`, { id: recipeId });
+  return { likes: await likesOf(recipeId), notePending };
 };
 
 export const listNotesForAdmin = async (status) =>
