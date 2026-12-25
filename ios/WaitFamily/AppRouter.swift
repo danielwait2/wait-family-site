@@ -4,11 +4,12 @@ import Observation
 @MainActor
 @Observable
 final class AppRouter {
-    enum Tab: Hashable { case home, recipes }
+    enum Tab: Hashable { case home, recipes, saved }
 
     var tab = Tab.home
     var homePath: [Recipe] = []
     var recipesPath: [Recipe] = []
+    var savedPath: [Recipe] = []
     var filter = RecipeFilter()
 
     /// Jumps to the recipe list showing only what matches the filter.

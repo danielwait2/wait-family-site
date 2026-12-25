@@ -26,7 +26,7 @@ struct Recipe: Identifiable, Hashable, Sendable {
     }
 }
 
-extension Recipe: Decodable {
+extension Recipe: Codable {
     private enum CodingKeys: String, CodingKey {
         case id, title, description, ingredients, steps, imageUrl, category, submittedBy, prepTime, cookTime, serves, likes
     }
@@ -45,6 +45,23 @@ extension Recipe: Decodable {
         cookTime = try values.decodeIfPresent(Int.self, forKey: .cookTime)
         serves = try values.decodeIfPresent(Int.self, forKey: .serves).flatMap { $0 > 0 ? $0 : nil }
         timesMade = try values.decodeIfPresent(Int.self, forKey: .likes) ?? 0
+    }
+
+    /// Writes the same shape the API sends, so a saved recipe reads back the same way.
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(title, forKey: .title)
+        try values.encode(description, forKey: .description)
+        try values.encode(ingredients, forKey: .ingredients)
+        try values.encode(steps, forKey: .steps)
+        try values.encodeIfPresent(imageURL?.absoluteString, forKey: .imageUrl)
+        try values.encode(category, forKey: .category)
+        try values.encodeIfPresent(submittedBy, forKey: .submittedBy)
+        try values.encodeIfPresent(prepTime, forKey: .prepTime)
+        try values.encodeIfPresent(cookTime, forKey: .cookTime)
+        try values.encodeIfPresent(serves, forKey: .serves)
+        try values.encode(timesMade, forKey: .likes)
     }
 
     /// The API sends the raw text instead of a list when a stored list can't be parsed.

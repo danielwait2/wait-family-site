@@ -3,6 +3,8 @@ import SwiftUI
 struct RootView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(SavedRecipes.self) private var saved
+    @Environment(KitchenTimers.self) private var timers
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -18,17 +20,30 @@ struct RootView: View {
                     RecipesView().recipeDestination()
                 }
             }
+            Tab("Saved", systemImage: "bookmark", value: AppRouter.Tab.saved) {
+                NavigationStack(path: $router.savedPath) {
+                    SavedView().recipeDestination()
+                }
+            }
         }
         .tint(.accent)
         .preferredColorScheme(.light)
         .task(id: scenePhase) {
-            if scenePhase == .active { await store.refreshIfStale() }
+            guard scenePhase == .active else { return }
+            await store.refreshIfStale()
+            await saved.downloadMissingPhotos()
+        }
+        .task { await timers.followAlarms() }
+        .onChange(of: store.recipes) { _, latest in
+            saved.update(from: latest)
+            Task { await saved.downloadMissingPhotos() }
         }
     }
 }
 
 private extension View {
     func recipeDestination() -> some View {
-        navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+        timerTray()
+            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0).timerTray() }
     }
 }

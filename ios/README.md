@@ -3,10 +3,13 @@
 A native SwiftUI app for the family cookbook. It reads recipes from https://thewaitfamily.com and needs iOS 26 or later.
 
 - `WaitFamily/Core`: recipes, search, scaling and the API, with no UI code
+- `WaitFamily/Timers`: the AlarmKit alarms that ring when a timer ends
+- `WaitFamilyWidgets`: a running timer on the lock screen and in the Dynamic Island. AlarmKit needs this to ring reliably.
+- `WaitFamilyShared`: code used by both the app and the widget
 - `WaitFamily/Design`: colors, fonts and shared controls, matching `client/src/index.css`
 - `WaitFamily/Views`: the screens
 - `WaitFamilyTests`: unit tests, which don't use the network
-- `WaitFamilyUITests`: a walk through the screens against the live site. It only reads.
+- `WaitFamilyUITests`: walks through the screens against the live site. They only read.
 
 Files added to these folders join the project automatically.
 
@@ -20,3 +23,5 @@ xcodebuild test -project ios/WaitFamily.xcodeproj -scheme WaitFamily \
 If `xcodebuild` says it requires Xcode, put
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` in front of the command.
 Delete the build folder afterwards.
+
+In debug builds, setting `WAIT_FAMILY_OFFLINE` in the environment fails every web request, to check what works offline.

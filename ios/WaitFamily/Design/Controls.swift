@@ -37,13 +37,30 @@ struct ChipStyle: ButtonStyle {
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
+    var fillsWidth = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.bodyBold)
             .padding(.horizontal, 22)
-            .frame(minHeight: 48)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 48)
             .foregroundStyle(.white)
             .background(configuration.isPressed ? Color.accentInk : Color.accent, in: .rect(cornerRadius: Metrics.radius))
+    }
+}
+
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .textStyle(.bodyBold)
+            .padding(.horizontal, 22)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(Color.ink)
+            .background(configuration.isPressed ? Color.linen : Color.paper, in: .rect(cornerRadius: Metrics.radius))
+            .overlay { RoundedRectangle(cornerRadius: Metrics.radius).strokeBorder(Color.lineStrong, lineWidth: 1.5) }
+            .opacity(isEnabled ? 1 : 0.45)
     }
 }
 

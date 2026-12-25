@@ -19,6 +19,8 @@ final class RecipeStore {
 
     var isLoading: Bool { !hasLoaded && errorMessage == nil }
 
+    var isOffline: Bool { errorMessage != nil && errorMessage == RecipeAPI.Failure.offline.errorDescription }
+
     var recent: [Recipe] { Array(recipes.prefix(8)) }
 
     var favorites: [Recipe] {

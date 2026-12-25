@@ -42,6 +42,8 @@ struct TextStyle {
     static let largeTitle = TextStyle(typeface: .display, size: 34, weight: 600, relativeTo: .largeTitle)
     static let title = TextStyle(typeface: .display, size: 24, weight: 600, relativeTo: .title2)
     static let cardTitle = TextStyle(typeface: .display, size: 17, weight: 600, relativeTo: .headline)
+    static let cookStep = TextStyle(typeface: .display, size: 28, weight: 500, relativeTo: .title)
+    static let cookStepBold = TextStyle(typeface: .display, size: 28, weight: 700, relativeTo: .title)
     static let body = TextStyle(typeface: .body, size: 18, weight: 400, relativeTo: .body)
     static let bodyBold = TextStyle(typeface: .body, size: 18, weight: 700, relativeTo: .body)
     static let label = TextStyle(typeface: .body, size: 16, weight: 600, relativeTo: .callout)

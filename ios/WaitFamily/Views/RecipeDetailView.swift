@@ -8,9 +8,13 @@ struct RecipeDetailView: View {
 
     @Environment(RecipeStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(SavedRecipes.self) private var saved
+    @Environment(CookProgress.self) private var progress
     private let opened: Recipe
     @State private var section = Section.ingredients
     @State private var scale: ServingScale
+    @State private var cooking: CookModeView.Session?
+    @State private var saveFailed = false
 
     init(recipe: Recipe) {
         opened = recipe
@@ -30,6 +34,14 @@ struct RecipeDetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     header
                     facts
+                    if !recipe.steps.isEmpty {
+                        Button {
+                            cooking = CookModeView.Session(recipe: recipe, factor: scale.factor)
+                        } label: {
+                            Label("Start cooking", systemImage: "frying.pan")
+                        }
+                        .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
+                    }
                     Picker("Recipe section", selection: $section) {
                         ForEach(Section.allCases, id: \.self) { Text($0.rawValue) }
                     }
@@ -39,6 +51,12 @@ struct RecipeDetailView: View {
                     case .ingredients: ingredients
                     case .steps: steps
                     }
+                    if progress.hasChecks(in: recipe) {
+                        Button("Clear checkmarks") { progress.clear(recipe) }
+                            .textStyle(.label)
+                            .foregroundStyle(Color.accentInk)
+                            .frame(minHeight: Metrics.tapTarget)
+                    }
                 }
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 20)
@@ -47,6 +65,30 @@ struct RecipeDetailView: View {
         .background(Color.cream)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: recipe.serves) { _, serves in scale = ServingScale(baseServings: serves) }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { saveButton } }
+        .fullScreenCover(item: $cooking) { CookModeView(session: $0) }
+        .alert("Couldn’t save this recipe", isPresented: $saveFailed) {
+            Button("OK") {}
+        } message: {
+            Text("Your iPhone may be out of space. Free some up and try again.")
+        }
+    }
+
+    private var saveButton: some View {
+        let isSaved = saved.contains(recipe)
+        return Button(isSaved ? "Remove from saved" : "Save recipe", systemImage: isSaved ? "bookmark.fill" : "bookmark") {
+            do {
+                if isSaved {
+                    try saved.remove(recipe)
+                } else {
+                    try saved.save(recipe)
+                    Task { await saved.downloadMissingPhotos() }
+                }
+            } catch {
+                saveFailed = true
+            }
+        }
+        .sensoryFeedback(.selection, trigger: isSaved)
     }
 
     private var header: some View {
@@ -114,50 +156,47 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             ServingStepper(scale: $scale)
                 .padding(.bottom, 8)
-            ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-                if RecipeFormat.isIngredientHeading(line) {
-                    Text(line.trimmingCharacters(in: .whitespaces).dropLast())
-                        .textStyle(.cardTitle)
-                        .foregroundStyle(Color.ink)
-                        .padding(.top, 18)
-                        .padding(.bottom, 6)
-                        .accessibilityAddTraits(.isHeader)
-                } else {
-                    ingredient(IngredientScaler.scale(line, by: scale.factor))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 11)
-                        .overlay(alignment: .bottom) { Color.line.frame(height: 1) }
-                }
-            }
+            IngredientList(recipe: recipe, factor: scale.factor)
         }
-    }
-
-    private func ingredient(_ line: IngredientScaler.Line) -> some View {
-        var text = AttributedString(line.amount ?? "")
-        text.foregroundColor = .accentInk
-        text.inlinePresentationIntent = .stronglyEmphasized
-        return Text(text + AttributedString(line.rest))
-            .textStyle(.body)
-            .foregroundStyle(Color.ink)
     }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 20) {
             ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text("\(index + 1)")
-                        .textStyle(.bodyBold)
-                        .foregroundStyle(Color.accentInk)
-                        .frame(minWidth: 36, minHeight: 36)
-                        .background(Color.accentSoft, in: .circle)
-                        .accessibilityLabel("Step \(index + 1)")
-                    Text(step)
-                        .textStyle(.body)
-                        .foregroundStyle(Color.ink)
+                let isDone = progress.isChecked(index, in: .steps, of: recipe)
+                VStack(alignment: .leading, spacing: 10) {
+                    Button { progress.toggle(index, in: .steps, of: recipe) } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            stepNumber(index + 1, isDone: isDone)
+                            EmphasizedText(step: step)
+                                .strikethrough(isDone)
+                                .foregroundStyle(isDone ? Color.inkFaint : .ink)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Step \(index + 1). \(step)")
+                    .accessibilityValue(isDone ? "Done" : "Not done")
+                    StepTimerButtons(step: step, recipeTitle: recipe.title)
+                        .padding(.leading, 50)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+        .sensoryFeedback(.selection, trigger: recipe.steps.indices.filter { progress.isChecked($0, in: .steps, of: recipe) })
+    }
+
+    private func stepNumber(_ number: Int, isDone: Bool) -> some View {
+        // The number stays in place under the checkmark so the row keeps its baseline.
+        Text("\(number)")
+            .textStyle(.bodyBold)
+            .foregroundStyle(isDone ? Color.clear : .accentInk)
+            .frame(minWidth: 36, minHeight: 36)
+            .background(isDone ? Color.sage : .accentSoft, in: .circle)
+            .overlay {
+                if isDone { Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(.white) }
+            }
     }
 }
 

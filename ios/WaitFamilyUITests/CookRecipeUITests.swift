@@ -1,0 +1,92 @@
+import XCTest
+
+/// Saves and cooks a recipe from the live site. It only reads from the site; saves and checkmarks stay on the phone.
+final class CookRecipeUITests: XCTestCase {
+    /// Has a step that takes 1-2 minutes.
+    private let recipe = "Thai Lettuce Wraps"
+
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor
+    func testSavedRecipeOpensOffline() {
+        let app = XCUIApplication()
+        app.launch()
+        open(recipe, in: app)
+        if app.buttons["Remove from saved"].exists { app.buttons["Remove from saved"].tap() }
+        app.buttons["Save recipe"].tap()
+        XCTAssertTrue(app.buttons["Remove from saved"].waitForExistence(timeout: 5))
+        capture("1-saved-bookmark", settle: 5)
+
+        app.terminate()
+        app.launchEnvironment["WAIT_FAMILY_OFFLINE"] = "1"
+        app.launch()
+        app.buttons["Saved"].firstMatch.tap()
+        let row = app.buttons.matching(identifier: "saved-recipe").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["You’re offline. Everything here still works."].waitForExistence(timeout: 10))
+        capture("2-saved-offline")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["recipe-title"].waitForExistence(timeout: 5))
+        capture("3-recipe-offline")
+    }
+
+    @MainActor
+    func testCheckmarksCookModeAndTimer() {
+        let app = XCUIApplication()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launch()
+        open(recipe, in: app)
+        app.swipeUp()
+        if app.buttons["Clear checkmarks"].exists { app.buttons["Clear checkmarks"].tap() }
+        app.buttons["Make more"].tap()
+        let first = app.buttons.matching(identifier: "ingredient").firstMatch
+        first.tap()
+        XCTAssertEqual(first.value as? String, "Checked")
+        capture("4-checked-and-scaled")
+
+        app.swipeDown()
+        app.buttons["Start cooking"].tap()
+        XCTAssertTrue(app.staticTexts["cook-step-1"].waitForExistence(timeout: 5))
+        capture("5-cook-mode")
+        let start = app.buttons["Start 1 min timer"].firstMatch
+        for _ in 0..<12 where !start.isHittable { app.buttons["Next"].tap(); sleep(1) }
+        start.tap()
+        let allow = springboard.alerts.buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(app.staticTexts["timer-countdown"].waitForExistence(timeout: 10))
+        capture("6-cook-timer")
+
+        // The timer has to ring with the phone locked.
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        sleep(3)
+        XCUIDevice.shared.press(.home)
+        capture("7-lock-screen-countdown")
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        let ringing = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "1 min is up")).firstMatch
+        XCTAssertTrue(ringing.waitForExistence(timeout: 90))
+        capture("8-ringing-on-lock-screen")
+    }
+
+    @MainActor
+    private func open(_ title: String, in app: XCUIApplication) {
+        app.buttons["Recipes"].firstMatch.tap()
+        let search = app.textFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText(title + "\n")
+        let card = app.buttons.matching(identifier: "recipe-card").firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        card.tap()
+        XCTAssertTrue(app.staticTexts["recipe-title"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func capture(_ name: String, settle: TimeInterval = 2) {
+        _ = XCTWaiter.wait(for: [expectation(description: "settle")], timeout: settle)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
