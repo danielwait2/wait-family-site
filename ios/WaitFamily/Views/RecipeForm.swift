@@ -77,15 +77,29 @@ struct RecipeForm: View {
                     .accessibilityIdentifier("recipe-steps")
             }
             section("Details") {
-                Picker("Category", selection: $draft.category) {
-                    ForEach(RecipeCategory.allCases) { Text($0.label).tag($0) }
+                LabeledContent("Category") {
+                    // A plain Picker shows the choice in the system font.
+                    Menu {
+                        Picker("Category", selection: $draft.category) {
+                            ForEach(RecipeCategory.allCases) { Text($0.label).tag($0) }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(draft.category.label)
+                            Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                        }
+                        .textStyle(.body)
+                        .foregroundStyle(Color.accentInk)
+                    }
+                    .accessibilityLabel("Category")
+                    .accessibilityValue(draft.category.label)
                 }
                 number("Prep minutes", $draft.prepTime)
                 number("Cook minutes", $draft.cookTime)
                 number("Serves", $draft.serves)
             }
             section("The story behind it") {
-                TextField("Story", text: $draft.story, prompt: prompt("Where it came from, who made it first"), axis: .vertical)
+                TextField("Story", text: $draft.story, prompt: prompt("Where it came from"), axis: .vertical)
                     .accessibilityLabel("Story")
                     .lineLimit(2...)
                     .accessibilityIdentifier("recipe-story")
@@ -94,10 +108,9 @@ struct RecipeForm: View {
                 Button(existing == nil ? "Keep on my phone" : "Save changes", action: keep)
                     .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
             } footer: {
-                Text("It goes in Saved and works offline. Only you can see it.").textStyle(.caption)
+                Text("It goes in Saved and works offline. Only you can see it.").textStyle(.caption).foregroundStyle(Color.inkFaint)
             }
             section(
                 "Share with the family",

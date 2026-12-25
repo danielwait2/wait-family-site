@@ -43,13 +43,22 @@ struct ChipStyle: ButtonStyle {
 struct PrimaryButtonStyle: ButtonStyle {
     var fillsWidth = false
 
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.bodyBold)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 22)
+            .padding(.vertical, 4)
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 48)
-            .foregroundStyle(.white)
-            .background(configuration.isPressed ? Color.accentInk : Color.accent, in: .rect(cornerRadius: Metrics.radius))
+            .foregroundStyle(isEnabled ? .white : Color.inkFaint)
+            .background(background(isPressed: configuration.isPressed), in: .rect(cornerRadius: Metrics.radius))
+    }
+
+    private func background(isPressed: Bool) -> Color {
+        if !isEnabled { return .line }
+        return isPressed ? .accentInk : .accent
     }
 }
 
@@ -61,7 +70,9 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .textStyle(.bodyBold)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 22)
+            .padding(.vertical, 4)
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 48)
             .foregroundStyle(Color.ink)
             .background(configuration.isPressed ? Color.linen : Color.paper, in: .rect(cornerRadius: Metrics.radius))

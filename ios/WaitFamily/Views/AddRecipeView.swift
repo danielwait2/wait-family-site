@@ -135,7 +135,6 @@ struct AddRecipeView: View {
             Button("Get the recipe", action: importLink)
                 .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
                 .disabled(link.trimmed.isEmpty)
-                .opacity(link.trimmed.isEmpty ? 0.45 : 1)
         }
     }
 
@@ -249,7 +248,7 @@ private struct PasteRecipeView: View {
                 .overlay { RoundedRectangle(cornerRadius: Metrics.radius).strokeBorder(Color.lineStrong, lineWidth: 1.5) }
                 .overlay(alignment: .topLeading) {
                     if text.isEmpty {
-                        Text("Paste the whole recipe here. It gets sorted into ingredients and steps.")
+                        Text("Paste the whole recipe here.")
                             .textStyle(.body)
                             .foregroundStyle(Color.inkFaint)
                             .padding(18)
@@ -261,7 +260,6 @@ private struct PasteRecipeView: View {
             Button("Continue") { onContinue(text) }
                 .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
                 .disabled(text.trimmed.isEmpty)
-                .opacity(text.trimmed.isEmpty ? 0.45 : 1)
         }
         .padding(Metrics.gutter)
         .background(Color.cream)
