@@ -53,6 +53,7 @@ struct RecipeDraft: Hashable, Identifiable, Sendable {
     }
 
     /// Drops bullets, step numbers and divider lines, matching server/src/lib/cleanRecipeLines.js.
+    /// Also turns "2 and 1/4 cups" into "2 1/4 cups", because scaling would only change the 2.
     static func clean(_ text: String, isStep: Bool) -> [String] {
         text.split(whereSeparator: \.isNewline).compactMap { line in
             var line = line
@@ -62,6 +63,11 @@ struct RecipeDraft: Hashable, Identifiable, Sendable {
             if isStep {
                 line = line.replacingOccurrences(
                     of: #"^(?:step\s*)?\d+\s*[.):]\s*"#, with: "", options: [.regularExpression, .caseInsensitive]
+                )
+            } else {
+                line = line.replacingOccurrences(
+                    of: #"^(\d+) and (?=\d+\s*[/⁄]\s*\d|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])"#, with: "$1 ",
+                    options: [.regularExpression, .caseInsensitive]
                 )
             }
             line = line.trimmed

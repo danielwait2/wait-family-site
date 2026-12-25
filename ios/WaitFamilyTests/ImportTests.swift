@@ -150,6 +150,12 @@ struct RecipeDraftTests {
         #expect(RecipeDraft.clean("1. Mix", isStep: false) == ["1. Mix"])
     }
 
+    @Test func mixedAmountsWithAndCanBeScaled() {
+        let lines = RecipeDraft.clean("2 and 1/4 cups oats\n1 and ½ tsp salt\n1 and 2 more eggs", isStep: false)
+        #expect(lines == ["2 1/4 cups oats", "1 ½ tsp salt", "1 and 2 more eggs"])
+        #expect(IngredientScaler.scale(lines[0], by: 2).text == "4½ cups oats")
+    }
+
     @MainActor
     @Test func phoneOnlyRecipesCanBeKeptEditedAndReopened() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("kept-\(UUID().uuidString)")
