@@ -73,7 +73,7 @@ struct RecipePrinterTests {
         override var printableRect: CGRect { paperRect }
     }
 
-    @Test func laysOutEveryStepAcrossPages() throws {
+    @Test func laysOutEveryStepAcrossPages() async throws {
         let steps = (1...45).map { "Step number \($0) of a long recipe, with enough words that it needs a second line on the printed page." }
         let fields: [String: Any] = [
             "id": 1, "title": "Long Soup", "description": "A family favorite.", "submittedBy": "Test Cook", "serves": 4,
@@ -88,6 +88,8 @@ struct RecipePrinterTests {
 
         let renderer = Page()
         renderer.addPrintFormatter(RecipePrinter.formatter(for: printout), startingAtPageAt: 0)
+        #expect(renderer.numberOfPages > 0) // Lays out the pages, which starts loading the photo.
+        try await Task.sleep(for: .seconds(1))
         let data = UIGraphicsPDFRenderer(bounds: renderer.paperRect).pdfData { context in
             for page in 0..<renderer.numberOfPages {
                 context.beginPage()
