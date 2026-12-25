@@ -61,15 +61,18 @@ struct RecipeForm: View {
             }
             section("Name") {
                 TextField("Name", text: $draft.title, prompt: prompt("Grandma’s apple pie"), axis: .vertical)
+                    .accessibilityLabel("Name")
                     .accessibilityIdentifier("recipe-name")
             }
             section("Ingredients", footer: "One per line. End a line with a colon to make it a heading, like “For the sauce:”.") {
                 TextField("Ingredients", text: $draft.ingredients, prompt: prompt("2 cups flour"), axis: .vertical)
+                    .accessibilityLabel("Ingredients")
                     .lineLimit(4...)
                     .accessibilityIdentifier("recipe-ingredients")
             }
             section("Steps", footer: "One per line.") {
                 TextField("Steps", text: $draft.steps, prompt: prompt("Heat the oven to 350°F."), axis: .vertical)
+                    .accessibilityLabel("Steps")
                     .lineLimit(4...)
                     .accessibilityIdentifier("recipe-steps")
             }
@@ -83,6 +86,7 @@ struct RecipeForm: View {
             }
             section("The story behind it") {
                 TextField("Story", text: $draft.story, prompt: prompt("Where it came from, who made it first"), axis: .vertical)
+                    .accessibilityLabel("Story")
                     .lineLimit(2...)
                     .accessibilityIdentifier("recipe-story")
             }
@@ -100,6 +104,7 @@ struct RecipeForm: View {
                 footer: "An admin takes a quick look before it goes on thewaitfamily.com. Your name and the recipe will be public there."
             ) {
                 TextField("Your name", text: $name, prompt: prompt("Your name"))
+                    .accessibilityLabel("Your name")
                     .textContentType(.name)
                 Button(action: send) {
                     HStack(spacing: 10) {
@@ -168,6 +173,7 @@ struct RecipeForm: View {
     private func number(_ title: String, _ value: Binding<Int?>) -> some View {
         LabeledContent(title) {
             TextField(title, value: value, format: .number.grouping(.never), prompt: prompt("–"))
+                .accessibilityLabel(title)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         }

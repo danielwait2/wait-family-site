@@ -130,6 +130,7 @@ struct AddRecipeView: View {
                 .frame(minHeight: 52)
                 .background(Color.paper, in: .rect(cornerRadius: Metrics.radius))
                 .overlay { RoundedRectangle(cornerRadius: Metrics.radius).strokeBorder(Color.lineStrong, lineWidth: 1.5) }
+                .accessibilityLabel("Recipe link")
                 .accessibilityIdentifier("recipe-link")
             Button("Get the recipe", action: importLink)
                 .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
