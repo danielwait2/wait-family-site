@@ -92,7 +92,8 @@ private struct RecipeShelf<Accessory: View>: View {
                 accessory
             }
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 14) {
+                // Not lazy: a lazy row takes its height from the first card and squeezes any with longer titles.
+                HStack(alignment: .top, spacing: 14) {
                     if isLoading {
                         ForEach(0..<4, id: \.self) { _ in RecipeCardPlaceholder().frame(width: width) }
                     }

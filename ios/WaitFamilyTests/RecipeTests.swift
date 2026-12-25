@@ -42,6 +42,11 @@ struct RecipeDecodingTests {
         #expect(value.serves == nil)
     }
 
+    @Test func keepsPhotosStoredInsideTheRecipe() throws {
+        let value = try recipe(#"{"id":1,"title":"Soup","imageUrl":"data:image/jpeg;base64,/9j/4AAQ"}"#)
+        #expect(value.imageURL?.absoluteString == "data:image/jpeg;base64,/9j/4AAQ")
+    }
+
     @Test func oneBadRecipeDoesNotHideTheRest() throws {
         let data = Data(#"[{"id":1,"title":"Soup"},{"title":"No id"},{"id":3,"title":"Bread"}]"#.utf8)
         #expect(try JSONDecoder().decode(LenientList<Recipe>.self, from: data).elements.map(\.id) == [1, 3])
@@ -75,6 +80,9 @@ struct IngredientScalerTests {
         ("2 to 3 carrots", 2, "4 to 6 carrots"),
         ("1(8-ounce) can chestnuts", 3, "3(8-ounce) can chestnuts"),
         ("12 eggs", 2, "24 eggs"),
+        ("1 cup + 3 tablespoons buttermilk", 2, "2 cup + 6 tablespoons buttermilk"),
+        ("2+ cups powdered sugar", 2, "4+ cups powdered sugar"),
+        ("1/2 cup sour milk (vinegar + milk)", 2, "1 cup sour milk (vinegar + milk)"),
         ("Pinch of salt", 2, "Pinch of salt"),
         ("1 cup flour", 1, "1 cup flour"),
     ])

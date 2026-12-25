@@ -12,6 +12,14 @@ struct TypefaceTests {
     }
 }
 
+struct PhotoLoaderTests {
+    @Test func loadsPhotosStoredInsideTheRecipe() async throws {
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).pngData { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
+        let url = try #require(URL(string: "data:image/png;base64,\(png.base64EncodedString())"))
+        #expect(await PhotoLoader.image(at: url, maxPixels: 4) != nil)
+    }
+}
+
 @MainActor
 struct HomeTests {
     @Test(arguments: [(6, "Good morning"), (11, "Good afternoon"), (17, "Good evening")])

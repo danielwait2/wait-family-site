@@ -1,7 +1,7 @@
 import Foundation
 
 /// Scales the amount at the start of an ingredient line, matching client/src/lib/quantities.js.
-/// It also reads "1 ½" and "1-1/2" as one and a half.
+/// It also reads "1 ½" and "1-1/2" as one and a half, and scales both parts of "1 cup + 3 tablespoons".
 enum IngredientScaler {
     struct Line: Equatable, Sendable {
         /// The adjusted amount, or nil when the line is unchanged.
@@ -20,7 +20,7 @@ enum IngredientScaler {
               let low = number(from: String(line[lowRange]))
         else { return unchanged }
 
-        let rest = String(line[whole.upperBound...])
+        let rest = scaleAddedAmount(in: String(line[whole.upperBound...]), by: factor)
         guard let separatorRange = Range(match.range(at: 2), in: line),
               let highRange = Range(match.range(at: 3), in: line),
               let high = number(from: String(line[highRange]))
@@ -32,6 +32,11 @@ enum IngredientScaler {
         }
         let joiner = separator == "to" ? " to " : "–"
         return Line(amount: format(low * factor) + joiner + format(high * factor), rest: rest)
+    }
+
+    private static func scaleAddedAmount(in rest: String, by factor: Double) -> String {
+        guard let plus = rest.range(of: #"\+\s*"#, options: .regularExpression) else { return rest }
+        return rest[..<plus.upperBound] + scale(String(rest[plus.upperBound...]), by: factor).text
     }
 
     static func format(_ value: Double) -> String {

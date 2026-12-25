@@ -38,7 +38,7 @@ extension Recipe: Decodable {
         description = try values.decodeIfPresent(String.self, forKey: .description) ?? ""
         ingredients = Self.lines(in: values, for: .ingredients)
         steps = Self.lines(in: values, for: .steps)
-        imageURL = Self.secureURL(try values.decodeIfPresent(String.self, forKey: .imageUrl))
+        imageURL = Self.photoURL(try values.decodeIfPresent(String.self, forKey: .imageUrl))
         category = try values.decodeIfPresent(String.self, forKey: .category) ?? "dinner"
         submittedBy = try values.decodeIfPresent(String.self, forKey: .submittedBy)
         prepTime = try values.decodeIfPresent(Int.self, forKey: .prepTime)
@@ -54,10 +54,11 @@ extension Recipe: Decodable {
         return text.split(whereSeparator: \.isNewline).map(String.init)
     }
 
-    /// iOS blocks plain http images, so ask for the https version.
-    private static func secureURL(_ text: String?) -> URL? {
-        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              var parts = URLComponents(string: text),
+    /// iOS blocks plain http images, so ask for the https version. Uploaded photos arrive as data: links.
+    private static func photoURL(_ text: String?) -> URL? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        if text.hasPrefix("data:image/") { return URL(string: text) }
+        guard var parts = URLComponents(string: text),
               let scheme = parts.scheme?.lowercased(), ["http", "https"].contains(scheme),
               parts.host?.isEmpty == false
         else { return nil }

@@ -15,7 +15,8 @@ struct RecipePhoto: View {
         Color.linen
             .overlay {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    // Cropping hides the overflow but it would still catch taps meant for nearby buttons.
+                    Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
                 } else {
                     RadialGradient(
                         colors: [.accentGlow, .linen], center: UnitPoint(x: 0.3, y: 0.2), startRadius: 0, endRadius: 260
@@ -42,7 +43,8 @@ enum PhotoLoader {
     static func image(at url: URL, maxPixels: Int) async -> UIImage? {
         let request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 30)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
+              // Photos stored inside the recipe as data: links have no HTTP status.
+              url.scheme == "data" || (response as? HTTPURLResponse)?.statusCode == 200,
               let source = CGImageSourceCreateWithData(data as CFData, nil)
         else { return nil }
         let options: [CFString: Any] = [
