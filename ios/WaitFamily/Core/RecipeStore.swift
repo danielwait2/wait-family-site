@@ -54,6 +54,17 @@ final class RecipeStore {
         await refresh()
     }
 
+    /// Notes are an extra, so a recipe opens without them when they can't be loaded.
+    func notes(for recipe: Recipe) async -> [MadeThisNote] {
+        (try? await api.notes(forRecipe: recipe.id)) ?? []
+    }
+
+    func recordMade(_ recipe: Recipe, name: String, note: String) async throws(RecipeAPI.Failure) -> MadeThisResult {
+        let result = try await api.recordMade(recipe: recipe.id, name: name, note: note)
+        if let index = recipes.firstIndex(where: { $0.id == recipe.id }) { recipes[index].timesMade = result.likes }
+        return result
+    }
+
     private func load() async {
         do {
             recipes = try await api.recipes()

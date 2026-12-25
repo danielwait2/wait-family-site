@@ -12,9 +12,12 @@ struct Recipe: Identifiable, Hashable, Sendable {
     let prepTime: Int?
     let cookTime: Int?
     let serves: Int?
-    let timesMade: Int
+    var timesMade: Int
 
     var totalMinutes: Int { (prepTime ?? 0) + (cookTime ?? 0) }
+
+    /// The recipe's page on the family site, or nil for one that exists only on this phone, which has a negative id.
+    var webURL: URL? { id < 0 ? nil : RecipeAPI.site.appendingPathComponent("recipes/\(id)") }
 
     /// First letter of the title, shown when a recipe has no photo.
     var initial: String {

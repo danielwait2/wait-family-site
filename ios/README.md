@@ -25,3 +25,5 @@ If `xcodebuild` says it requires Xcode, put
 Delete the build folder afterwards.
 
 In debug builds, setting `WAIT_FAMILY_OFFLINE` in the environment fails every web request, to check what works offline.
+Setting `WAIT_FAMILY_FAKE_POSTS` answers "I made this" on the phone, so nothing is sent to the live site.
+Any test that submits something must set it.
