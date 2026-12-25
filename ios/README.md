@@ -31,3 +31,15 @@ Delete the build folder afterwards.
 In debug builds, setting `WAIT_FAMILY_OFFLINE` in the environment fails every web request, to check what works offline.
 Setting `WAIT_FAMILY_FAKE_POSTS` answers "I made this" on the phone, so nothing is sent to the live site.
 Any test that submits something must set it.
+
+## TestFlight
+
+`ios/testflight.sh check` makes a release build without signing it, to catch problems early.
+
+`ios/testflight.sh upload` signs the build and sends it to TestFlight. It only runs on a Mac that has an App Store Connect
+key with the Admin role, and needs `APPLE_TEAM_ID`, `ASC_KEY_ID` and `ASC_ISSUER_ID` in the environment. The key is read from
+`~/.appstoreconnect/AuthKey_<key id>.p8`, or from `ASC_KEY_PATH`. Never commit the key.
+Both commands delete their build output. Xcode picks the next build number at upload.
+
+`WaitFamily/PrivacyInfo.xcprivacy` tells Apple what the app collects. Update it, and the privacy answers in
+App Store Connect, whenever the app starts sending something new to the site.
