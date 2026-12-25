@@ -105,3 +105,18 @@ struct RecipePrinterTests {
         #expect(text.contains("Step number 45"))
     }
 }
+
+struct PhotoTextTests {
+    @Test func readsARecipeCard() async throws {
+        let card = "Test Rolls\nIngredients\n3 cups flour\n1 cup milk\nDirections\nMix the flour and milk.\nBake for 20 minutes."
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 900)).pngData { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 900, height: 900))
+            (card as NSString).draw(in: CGRect(x: 60, y: 60, width: 800, height: 800), withAttributes: [.font: UIFont.systemFont(ofSize: 48)])
+        }
+        let draft = TextRecipe.draft(from: try await PhotoText.read([photo]), isPhoto: true)
+        #expect(draft.title == "Test Rolls")
+        #expect(draft.ingredientLines == ["3 cups flour", "1 cup milk"])
+        #expect(draft.stepLines == ["Mix the flour and milk.", "Bake for 20 minutes."])
+    }
+}
