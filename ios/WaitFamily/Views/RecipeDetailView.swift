@@ -16,6 +16,10 @@ struct RecipeDetailView: View {
     @State private var scale: ServingScale
     @State private var cooking: CookModeView.Session?
     @State private var saveFailed = false
+    @State private var notes: [MadeThisNote] = []
+    @State private var finishedCooking = false
+    @State private var showsMadeThis = false
+    @State private var isPreparingPrint = false
 
     init(recipe: Recipe) {
         opened = recipe
@@ -58,6 +62,9 @@ struct RecipeDetailView: View {
                             .foregroundStyle(Color.accentInk)
                             .frame(minHeight: Metrics.tapTarget)
                     }
+                    if recipe.webURL != nil {
+                        MadeThisSection(recipe: recipe, notes: notes) { showsMadeThis = true }
+                    }
                 }
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 20)
@@ -66,12 +73,45 @@ struct RecipeDetailView: View {
         .background(Color.cream)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: recipe.serves) { _, serves in scale = ServingScale(baseServings: serves) }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { saveButton } }
-        .fullScreenCover(item: $cooking) { CookModeView(session: $0) }
+        .task { if recipe.webURL != nil { notes = await store.notes(for: recipe) } }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Print recipe", systemImage: "printer", action: printRecipe)
+                    .disabled(isPreparingPrint)
+                if let url = recipe.webURL {
+                    ShareLink(item: url, subject: Text(recipe.title)) {
+                        Label("Share recipe", systemImage: "square.and.arrow.up")
+                    }
+                }
+                saveButton
+            }
+        }
+        .fullScreenCover(item: $cooking, onDismiss: askIfMade) { session in
+            CookModeView(session: session) { finishedCooking = true }
+        }
+        .sheet(isPresented: $showsMadeThis) { MadeThisForm(recipe: recipe) }
         .alert("Couldn’t save this recipe", isPresented: $saveFailed) {
             Button("OK") {}
         } message: {
             Text("Your iPhone may be out of space. Free some up and try again.")
+        }
+    }
+
+    /// A sheet can't open until cook mode has finished closing.
+    private func askIfMade() {
+        showsMadeThis = finishedCooking && recipe.webURL != nil
+        finishedCooking = false
+    }
+
+    private func printRecipe() {
+        isPreparingPrint = true
+        Task {
+            defer { isPreparingPrint = false }
+            var printout = RecipePrintout(recipe: recipe, scale: scale)
+            if let url = saved.photoFile(for: recipe) ?? recipe.imageURL {
+                printout.photoJPEG = await PhotoLoader.image(at: url, maxPixels: 900)?.jpegData(compressionQuality: 0.85)
+            }
+            RecipePrinter.present(printout)
         }
     }
 

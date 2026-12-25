@@ -11,6 +11,8 @@ struct CookModeView: View {
     }
 
     let session: Session
+    /// Runs when the last step is done, but not when cook mode is closed early.
+    var onFinish: () -> Void = {}
 
     @Environment(CookProgress.self) private var progress
     @Environment(\.dismiss) private var dismiss
@@ -117,6 +119,7 @@ struct CookModeView: View {
                 Button {
                     // Finished, so the recipe starts fresh next time.
                     progress.clear(recipe)
+                    onFinish()
                     dismiss()
                 } label: {
                     Label("Done", systemImage: "checkmark")

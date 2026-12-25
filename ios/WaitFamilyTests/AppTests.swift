@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import SwiftUI
 import Testing
 import UIKit
@@ -61,5 +62,46 @@ struct HomeTests {
         #expect(router.tab == .recipes)
         #expect(router.filter == RecipeFilter(category: .dessert))
         #expect(router.recipesPath.isEmpty)
+    }
+}
+
+@MainActor
+struct RecipePrinterTests {
+    /// Letter paper, drawn to a PDF the way a printer would get it.
+    private final class Page: UIPrintPageRenderer {
+        override var paperRect: CGRect { CGRect(x: 0, y: 0, width: 612, height: 792) }
+        override var printableRect: CGRect { paperRect }
+    }
+
+    @Test func laysOutEveryStepAcrossPages() async throws {
+        let steps = (1...45).map { "Step number \($0) of a long recipe, with enough words that it needs a second line on the printed page." }
+        let fields: [String: Any] = [
+            "id": 1, "title": "Long Soup", "description": "A family favorite.", "submittedBy": "Test Cook", "serves": 4,
+            "prepTime": 10, "ingredients": ["1 cup milk", "Topping:", "2 cups cheese"], "steps": steps,
+        ]
+        let recipe = try JSONDecoder().decode(Recipe.self, from: JSONSerialization.data(withJSONObject: fields))
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300)).jpegData(withCompressionQuality: 0.8) {
+            UIColor.orange.setFill()
+            $0.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+        }
+        let printout = RecipePrintout(recipe: recipe, scale: ServingScale(baseServings: 4), photoJPEG: photo)
+
+        let renderer = Page()
+        renderer.addPrintFormatter(RecipePrinter.formatter(for: printout), startingAtPageAt: 0)
+        #expect(renderer.numberOfPages > 0) // Lays out the pages, which starts loading the photo.
+        try await Task.sleep(for: .seconds(1))
+        let data = UIGraphicsPDFRenderer(bounds: renderer.paperRect).pdfData { context in
+            for page in 0..<renderer.numberOfPages {
+                context.beginPage()
+                renderer.drawPage(at: page, in: renderer.paperRect)
+            }
+        }
+        Attachment.record(data, named: "printed-recipe.pdf")
+
+        let document = try #require(PDFDocument(data: data))
+        #expect((2...5).contains(document.pageCount))
+        let text = try #require(document.string)
+        #expect(text.contains("Long Soup"))
+        #expect(text.contains("Step number 45"))
     }
 }
