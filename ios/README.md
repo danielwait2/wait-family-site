@@ -6,13 +6,16 @@ A native SwiftUI app for the family cookbook. It reads recipes from https://thew
 - `WaitFamily/Import`: reading recipes from web pages and photos. Reading text and Paprika or Mela files is in `Core`.
 - `WaitFamily/Timers`: the AlarmKit alarms that ring when a timer ends
 - `WaitFamilyWidgets`: a running timer on the lock screen and in the Dynamic Island. AlarmKit needs this to ring reliably.
+- `WaitFamilyShare`: the share sheet extension that reads a recipe from Safari. It leaves recipes in a folder shared with the app
+  (`SharedInbox`), and the app moves them into Saved when it opens.
 - `WaitFamilyShared`: code used by both the app and the widget
 - `WaitFamily/Design`: colors, fonts and shared controls, matching `client/src/index.css`
 - `WaitFamily/Views`: the screens
 - `WaitFamilyTests`: unit tests, which don't use the network
 - `WaitFamilyUITests`: walks through the screens against the live site. They only read.
 
-Files added to these folders join the project automatically.
+Files added to these folders join the project automatically. The share extension also uses some files from `WaitFamily`,
+listed under `membershipExceptions` in the project file: a file they start to need has to be added there.
 
 ## Build and test
 

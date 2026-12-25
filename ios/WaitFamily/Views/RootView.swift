@@ -34,6 +34,7 @@ struct RootView: View {
         .preferredColorScheme(.light)
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
+            if let inbox = SharedInbox.shared { saved.collect(from: inbox) }
             await store.refreshIfStale()
             await saved.downloadMissingPhotos()
         }

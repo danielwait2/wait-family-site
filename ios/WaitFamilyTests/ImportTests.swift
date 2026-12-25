@@ -181,6 +181,33 @@ struct RecipeDraftTests {
     }
 }
 
+@MainActor
+struct SharedInboxTests {
+    @Test func sharedRecipesMoveIntoSavedOnce() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("shared-\(UUID().uuidString)")
+        let inbox = SharedInbox(folder: folder.appendingPathComponent("inbox"))
+        let saved = SavedRecipes(folder: folder.appendingPathComponent("saved")) { _ in nil }
+        saved.collect(from: inbox)
+        #expect(saved.recipes.isEmpty)
+
+        var draft = RecipeDraft()
+        draft.title = "Soup"
+        draft.ingredients = "• Water\nSalt"
+        draft.serves = 4
+        try inbox.add(draft)
+        draft.title = "Bread"
+        try inbox.add(draft)
+        saved.collect(from: inbox)
+        saved.collect(from: inbox)
+
+        #expect(saved.recipes.map(\.title) == ["Bread", "Soup"])
+        #expect(saved.recipes.allSatisfy(\.isOnlyOnPhone))
+        #expect(saved.recipes[0].ingredients == ["Water", "Salt"])
+        #expect(saved.recipes[0].serves == 4)
+        #expect(inbox.recipes().isEmpty)
+    }
+}
+
 struct SubmitTests {
     private var draft: RecipeDraft {
         var draft = RecipeDraft()
