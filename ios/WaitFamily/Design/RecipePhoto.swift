@@ -9,6 +9,7 @@ struct RecipePhoto: View {
     /// Longest side to decode, in pixels, so full-size photos don't fill up memory.
     var maxPixels = 700
 
+    @Environment(SavedRecipes.self) private var saved
     @State private var image: UIImage?
 
     var body: some View {
@@ -32,19 +33,28 @@ struct RecipePhoto: View {
             .accessibilityHidden(true)
             .task(id: recipe.imageURL) {
                 image = nil
-                guard let url = recipe.imageURL else { return }
+                guard let url = saved.photoFile(for: recipe) ?? recipe.imageURL else { return }
                 image = await PhotoLoader.image(at: url, maxPixels: maxPixels)
             }
     }
 }
 
 enum PhotoLoader {
+    /// The photo's original file, or nil when it can't be reached or isn't an image.
     @concurrent
-    static func image(at url: URL, maxPixels: Int) async -> UIImage? {
+    static func data(at url: URL) async -> Data? {
         let request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 30)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              // Photos stored inside the recipe as data: links have no HTTP status.
-              url.scheme == "data" || (response as? HTTPURLResponse)?.statusCode == 200,
+              // Saved photos and photos stored inside the recipe as data: links have no HTTP status.
+              url.isFileURL || url.scheme == "data" || (response as? HTTPURLResponse)?.statusCode == 200,
+              let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0
+        else { return nil }
+        return data
+    }
+
+    @concurrent
+    static func image(at url: URL, maxPixels: Int) async -> UIImage? {
+        guard let data = await data(at: url),
               let source = CGImageSourceCreateWithData(data as CFData, nil)
         else { return nil }
         let options: [CFString: Any] = [

@@ -7,6 +7,10 @@ enum RecipeFormat {
             let days = Int((Double(minutes) / (24 * 60)).rounded())
             return "\(days) \(days == 1 ? "day" : "days")"
         }
+        return hoursAndMinutes(minutes)
+    }
+
+    static func hoursAndMinutes(_ minutes: Int) -> String {
         let hours = minutes / 60
         let rest = minutes % 60
         if hours == 0 { return "\(rest) min" }

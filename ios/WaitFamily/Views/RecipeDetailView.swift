@@ -8,9 +8,14 @@ struct RecipeDetailView: View {
 
     @Environment(RecipeStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(SavedRecipes.self) private var saved
+    @Environment(CookProgress.self) private var progress
+    @Environment(\.dynamicTypeSize) private var textSize
     private let opened: Recipe
     @State private var section = Section.ingredients
     @State private var scale: ServingScale
+    @State private var cooking: CookModeView.Session?
+    @State private var saveFailed = false
 
     init(recipe: Recipe) {
         opened = recipe
@@ -30,6 +35,14 @@ struct RecipeDetailView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     header
                     facts
+                    if !recipe.steps.isEmpty {
+                        Button {
+                            cooking = CookModeView.Session(recipe: recipe, factor: scale.factor)
+                        } label: {
+                            Label("Start cooking", systemImage: "frying.pan")
+                        }
+                        .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
+                    }
                     Picker("Recipe section", selection: $section) {
                         ForEach(Section.allCases, id: \.self) { Text($0.rawValue) }
                     }
@@ -39,6 +52,12 @@ struct RecipeDetailView: View {
                     case .ingredients: ingredients
                     case .steps: steps
                     }
+                    if progress.hasChecks(in: recipe) {
+                        Button("Clear checkmarks") { progress.clear(recipe) }
+                            .textStyle(.label)
+                            .foregroundStyle(Color.accentInk)
+                            .frame(minHeight: Metrics.tapTarget)
+                    }
                 }
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 20)
@@ -47,6 +66,30 @@ struct RecipeDetailView: View {
         .background(Color.cream)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: recipe.serves) { _, serves in scale = ServingScale(baseServings: serves) }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { saveButton } }
+        .fullScreenCover(item: $cooking) { CookModeView(session: $0) }
+        .alert("Couldn’t save this recipe", isPresented: $saveFailed) {
+            Button("OK") {}
+        } message: {
+            Text("Your iPhone may be out of space. Free some up and try again.")
+        }
+    }
+
+    private var saveButton: some View {
+        let isSaved = saved.contains(recipe)
+        return Button(isSaved ? "Remove from saved" : "Save recipe", systemImage: isSaved ? "bookmark.fill" : "bookmark") {
+            do {
+                if isSaved {
+                    try saved.remove(recipe)
+                } else {
+                    try saved.save(recipe)
+                    Task { await saved.downloadMissingPhotos() }
+                }
+            } catch {
+                saveFailed = true
+            }
+        }
+        .sensoryFeedback(.selection, trigger: isSaved)
     }
 
     private var header: some View {
@@ -93,14 +136,19 @@ struct RecipeDetailView: View {
         ].compactMap(\.self).filter { !$0.1.isEmpty }
 
         if !facts.isEmpty {
-            HStack(alignment: .top, spacing: 8) {
+            // Four columns are too narrow for the largest text sizes, so the facts stack instead.
+            let isStacked = textSize.isAccessibilitySize
+            let layout = isStacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            layout {
                 ForEach(facts, id: \.0) { name, value in
-                    VStack(spacing: 2) {
+                    VStack(alignment: isStacked ? .leading : .center, spacing: 2) {
                         Text(name).textStyle(.eyebrow).textCase(.uppercase).foregroundStyle(Color.inkFaint)
                         Text(value).textStyle(.bodyBold).foregroundStyle(Color.ink)
                     }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(isStacked ? .leading : .center)
+                    .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .center)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -114,67 +162,72 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             ServingStepper(scale: $scale)
                 .padding(.bottom, 8)
-            ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-                if RecipeFormat.isIngredientHeading(line) {
-                    Text(line.trimmingCharacters(in: .whitespaces).dropLast())
-                        .textStyle(.cardTitle)
-                        .foregroundStyle(Color.ink)
-                        .padding(.top, 18)
-                        .padding(.bottom, 6)
-                        .accessibilityAddTraits(.isHeader)
-                } else {
-                    ingredient(IngredientScaler.scale(line, by: scale.factor))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 11)
-                        .overlay(alignment: .bottom) { Color.line.frame(height: 1) }
-                }
-            }
+            IngredientList(recipe: recipe, factor: scale.factor)
         }
-    }
-
-    private func ingredient(_ line: IngredientScaler.Line) -> some View {
-        var text = AttributedString(line.amount ?? "")
-        text.foregroundColor = .accentInk
-        text.inlinePresentationIntent = .stronglyEmphasized
-        return Text(text + AttributedString(line.rest))
-            .textStyle(.body)
-            .foregroundStyle(Color.ink)
     }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 20) {
             ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text("\(index + 1)")
-                        .textStyle(.bodyBold)
-                        .foregroundStyle(Color.accentInk)
-                        .frame(minWidth: 36, minHeight: 36)
-                        .background(Color.accentSoft, in: .circle)
-                        .accessibilityLabel("Step \(index + 1)")
-                    Text(step)
-                        .textStyle(.body)
-                        .foregroundStyle(Color.ink)
+                let isDone = progress.isChecked(index, in: .steps, of: recipe)
+                VStack(alignment: .leading, spacing: 10) {
+                    Button { progress.toggle(index, in: .steps, of: recipe) } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            stepNumber(index + 1, isDone: isDone)
+                            EmphasizedText(step: step)
+                                .strikethrough(isDone)
+                                .foregroundStyle(isDone ? Color.inkFaint : .ink)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Step \(index + 1). \(step)")
+                    .accessibilityValue(isDone ? "Done" : "Not done")
+                    StepTimerButtons(step: step, recipeTitle: recipe.title)
+                        .padding(.leading, 50)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+        .sensoryFeedback(.selection, trigger: recipe.steps.indices.filter { progress.isChecked($0, in: .steps, of: recipe) })
+    }
+
+    private func stepNumber(_ number: Int, isDone: Bool) -> some View {
+        // The number stays in place under the checkmark so the row keeps its baseline.
+        Text("\(number)")
+            .textStyle(.bodyBold)
+            .foregroundStyle(isDone ? Color.clear : .accentInk)
+            .frame(minWidth: 36, minHeight: 36)
+            .background(isDone ? Color.sage : .accentSoft, in: .circle)
+            .overlay {
+                if isDone { Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(.white) }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1) // Any larger and the number outgrows its circle.
     }
 }
 
 private struct ServingStepper: View {
     @Binding var scale: ServingScale
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 4) {
-            button("Make less", icon: "minus") { scale.decrease() }
-                .disabled(!scale.canDecrease)
-            Text(scale.label)
-                .textStyle(.bodyBold)
-                .foregroundStyle(Color.ink)
-                .frame(minWidth: 110)
-                .accessibilityIdentifier("serving-label")
-            button("Make more", icon: "plus") { scale.increase() }
-            Spacer(minLength: 8)
+        // Reset gets its own line in the largest text sizes, so "servings" isn't squeezed.
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            HStack(spacing: 4) {
+                button("Make less", icon: "minus") { scale.decrease() }
+                    .disabled(!scale.canDecrease)
+                Text(scale.label)
+                    .textStyle(.bodyBold)
+                    .foregroundStyle(Color.ink)
+                    .frame(minWidth: 110)
+                    .accessibilityIdentifier("serving-label")
+                button("Make more", icon: "plus") { scale.increase() }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if scale.isAdjusted {
                 Button("Reset") { scale.reset() }
                     .textStyle(.label)
@@ -190,6 +243,7 @@ private struct ServingStepper: View {
         Button(action: action) {
             Image(systemName: icon)
                 .fontWeight(.semibold)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1) // Any larger and the icon outgrows its circle.
                 .frame(width: Metrics.tapTarget, height: Metrics.tapTarget)
                 .foregroundStyle(Color.accentInk)
                 .background(Color.accentSoft, in: .circle)

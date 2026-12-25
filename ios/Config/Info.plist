@@ -7,6 +7,10 @@
 		<string>Fraunces.ttf</string>
 		<string>SourceSans3.ttf</string>
 	</array>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Cooking timers ring when they finish, even if your iPhone is locked or on silent.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
