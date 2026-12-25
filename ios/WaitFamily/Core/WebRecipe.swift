@@ -38,7 +38,7 @@ enum WebRecipe {
         draft.title = strings(recipe["name"]).first.map(HTMLText.line) ?? ""
         draft.story = RecipeFields.siteName(page).map { "Found on \($0)" } ?? ""
         draft.ingredients = strings(recipe["recipeIngredient"] ?? recipe["ingredients"])
-            .flatMap(HTMLText.lines).joined(separator: "\n")
+            .flatMap(HTMLText.lines).map(withoutPrice).joined(separator: "\n")
         draft.steps = steps(recipe["recipeInstructions"]).joined(separator: "\n")
         let categories = [recipe["recipeCategory"], recipe["keywords"]].map { strings($0).joined(separator: " ") }
         draft.category = categories.lazy.compactMap(RecipeFields.category).first ?? .dinner
@@ -49,6 +49,11 @@ enum WebRecipe {
         }
         draft.serves = strings(recipe["recipeYield"]).lazy.compactMap(RecipeFields.servings).first
         return draft
+    }
+
+    /// Budget sites end each ingredient with what it cost, such as "1 onion ($0.45)".
+    private static func withoutPrice(_ line: String) -> String {
+        line.replacingOccurrences(of: #"\s*\(\$[0-9]+(?:\.[0-9]+)?\*{0,3}\)"#, with: "", options: .regularExpression)
     }
 
     private static func steps(_ value: Any?) -> [String] {

@@ -56,6 +56,12 @@ struct WebRecipeTests {
         #expect([draft.cookTime, draft.serves] == [5, 2])
     }
 
+    @Test func leavesOutWhatIngredientsCost() throws {
+        let block = #"{"@type":"Recipe","name":"Soup","recipeIngredient":["1 onion, diced ($0.45)","2 cups broth (warm) ($1.20**)"]}"#
+        let draft = try #require(WebRecipe.draft(from: [block], page: page))
+        #expect(draft.ingredientLines == ["1 onion, diced", "2 cups broth (warm)"])
+    }
+
     @Test func pagesWithoutARecipeGiveNothing() {
         #expect(WebRecipe.draft(from: [], page: page) == nil)
         #expect(WebRecipe.draft(from: [#"{"@type":"Recipe","name":"Empty"}"#], page: page) == nil)
