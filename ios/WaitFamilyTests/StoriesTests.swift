@@ -139,6 +139,11 @@ struct PostBodyTests {
         ])
     }
 
+    @Test func readsPhotoShapesFromOlderPosts() throws {
+        let html = #"<img style="WIDTH: 240px; CURSOR: hand; HEIGHT: 320px" alt="" src="https://example.com/a.jpg" border="0" />"#
+        #expect(blocks(html) == [.photo(try #require(URL(string: "https://example.com/a.jpg")), description: nil, aspect: 0.75)])
+    }
+
     @Test func linksToVideosOnce() throws {
         let html = """
         <object width="425"><param name="movie" value="http://www.youtube.com/v/abc123&hl=en"></param>\

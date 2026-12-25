@@ -139,10 +139,20 @@ private struct PostReader {
         blocks.append(.photo(url, description: description?.isEmpty == false ? description : nil, aspect: aspect(tag)))
     }
 
+    /// Newer posts give the photo's size in attributes, and older ones only in its style.
     private func aspect(_ tag: Tag) -> Double? {
-        for prefix in ["data-original-", ""] {
-            if let width = tag.attributes[prefix + "width"].flatMap(Double.init), width > 0,
-               let height = tag.attributes[prefix + "height"].flatMap(Double.init), height > 0 {
+        var style: [String: String] = [:]
+        for rule in (tag.attributes["style"] ?? "").lowercased().split(separator: ";") {
+            let parts = rule.split(separator: ":").map { $0.trimmingCharacters(in: .whitespaces) }
+            if parts.count == 2, parts[1].hasSuffix("px") { style[parts[0]] = String(parts[1].dropLast(2)) }
+        }
+        let sizes = [
+            (tag.attributes["data-original-width"], tag.attributes["data-original-height"]),
+            (tag.attributes["width"], tag.attributes["height"]),
+            (style["width"], style["height"]),
+        ]
+        for size in sizes {
+            if let width = size.0.flatMap(Double.init), let height = size.1.flatMap(Double.init), width > 0, height > 0 {
                 return width / height
             }
         }

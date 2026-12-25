@@ -22,6 +22,9 @@ struct BlogPostView: View {
                 ForEach(Array((content?.blocks ?? []).enumerated()), id: \.offset) { _, block in
                     PostBlockView(block: block)
                 }
+                if content?.blocks.isEmpty == true {
+                    Text("This post has no words or photos.").textStyle(.body).foregroundStyle(Color.inkFaint)
+                }
                 if let errorMessage {
                     LoadErrorView(message: errorMessage, retry: load)
                 } else if content == nil {
