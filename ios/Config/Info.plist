@@ -9,6 +9,65 @@
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Cooking timers ring when they finish, even if your iPhone is locked or on silent.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a recipe card or cookbook page to turn it into a recipe.</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Recipe export</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.thewaitfamily.import.paprika</string>
+				<string>com.thewaitfamily.import.mela</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.thewaitfamily.import.paprika</string>
+			<key>UTTypeDescription</key>
+			<string>Paprika recipes</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>paprikarecipes</string>
+					<string>paprikarecipe</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.thewaitfamily.import.mela</string>
+			<key>UTTypeDescription</key>
+			<string>Mela recipes</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>melarecipes</string>
+					<string>melarecipe</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>

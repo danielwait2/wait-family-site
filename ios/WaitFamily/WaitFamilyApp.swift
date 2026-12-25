@@ -43,7 +43,7 @@ private final class NoConnection: URLProtocol {
     override func stopLoading() {}
 }
 
-/// Answers "I made this" on the phone, so tests can submit without adding anything to the live site.
+/// Answers "I made this" and new recipes on the phone, so tests can submit without adding anything to the live site.
 private final class FakePosts: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { request.httpMethod == "POST" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
