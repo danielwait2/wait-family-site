@@ -201,7 +201,7 @@ struct SharedInboxTests {
         saved.collect(from: inbox)
 
         #expect(saved.recipes.map(\.title) == ["Bread", "Soup"])
-        #expect(saved.recipes.allSatisfy(\.isOnlyOnPhone))
+        #expect(saved.recipes.allSatisfy { $0.isOnlyOnPhone })
         #expect(saved.recipes[0].ingredients == ["Water", "Salt"])
         #expect(saved.recipes[0].serves == 4)
         #expect(inbox.recipes().isEmpty)
