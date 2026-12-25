@@ -80,6 +80,12 @@ struct RecipePrintoutTests {
         #expect(!html.contains("<img"))
     }
 
+    @Test func keepsHeadingsWithTheirFirstLine() throws {
+        let html = RecipePrintout(recipe: try recipe(), scale: ServingScale(baseServings: 4)).html
+        #expect(html.contains(#"<div class="keep"><h2>Ingredients</h2><h3>Sauce</h3><p class="line">1 cup milk</p></div>"#))
+        #expect(html.contains(#"<div class="keep"><h2>Steps</h2><ol><li>Boil</li></ol></div><ol start="2"><li>Bake</li></ol>"#))
+    }
+
     @Test func neverTreatsRecipeTextAsHTML() throws {
         let html = RecipePrintout(recipe: try recipe(), scale: ServingScale(baseServings: 4)).html
         #expect(html.contains("Mac &amp; &lt;b&gt;Cheese&lt;/b&gt;"))
