@@ -1,8 +1,8 @@
 # Wait Family for iPhone
 
-A native SwiftUI app for the family cookbook. It reads recipes from https://thewaitfamily.com and needs iOS 26 or later.
+A native SwiftUI app for the family cookbook. It reads recipes, family stories and The Wait Room blog from https://thewaitfamily.com and needs iOS 26 or later.
 
-- `WaitFamily/Core`: recipes, search, scaling and the API, with no UI code
+- `WaitFamily/Core`: recipes, search, scaling, blog posts and the API, with no UI code
 - `WaitFamily/Timers`: the AlarmKit alarms that ring when a timer ends
 - `WaitFamilyWidgets`: a running timer on the lock screen and in the Dynamic Island. AlarmKit needs this to ring reliably.
 - `WaitFamilyShared`: code used by both the app and the widget
