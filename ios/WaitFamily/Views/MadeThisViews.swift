@@ -106,6 +106,7 @@ struct MadeThisForm: View {
             TextField(
                 title, text: text, prompt: Text(prompt).foregroundStyle(Color.inkFaint), axis: lines > 1 ? .vertical : .horizontal
             )
+            .accessibilityLabel(title) // With a prompt, the title alone isn't read out.
             .lineLimit(lines...max(lines, 10))
             .textStyle(.body)
             .foregroundStyle(Color.ink)
