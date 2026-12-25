@@ -48,6 +48,24 @@ final class SavedRecipes {
         try write(Entry(recipe: recipe, savedAt: Date(), photoSource: nil))
     }
 
+    /// Keeps a recipe that exists only on this phone, replacing `existing` when it is an edit.
+    @discardableResult
+    func keep(_ draft: RecipeDraft, replacing existing: Recipe? = nil) throws -> Recipe {
+        if let existing, let entry = entries[existing.id] {
+            let recipe = draft.recipe(id: existing.id)
+            try write(Entry(recipe: recipe, savedAt: entry.savedAt, photoSource: nil))
+            return recipe
+        }
+        // Based on the time so a deleted recipe's id, and its checkmarks, aren't reused.
+        var id = -Int(Date().timeIntervalSince1970 * 1000)
+        while entries[id] != nil { id -= 1 }
+        let recipe = draft.recipe(id: id)
+        try write(Entry(recipe: recipe, savedAt: Date(), photoSource: nil))
+        return recipe
+    }
+
+    func recipe(id: Int) -> Recipe? { entries[id]?.recipe }
+
     func remove(_ recipe: Recipe) throws {
         try FileManager.default.removeItem(at: recipeFile(recipe.id))
         entries[recipe.id] = nil

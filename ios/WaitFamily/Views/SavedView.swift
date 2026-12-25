@@ -8,10 +8,14 @@ struct SavedView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Saved")
-                    .textStyle(.largeTitle)
-                    .foregroundStyle(Color.ink)
-                    .accessibilityAddTraits(.isHeader)
+                HStack {
+                    Text("Saved")
+                        .textStyle(.largeTitle)
+                        .foregroundStyle(Color.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    AddRecipeButton()
+                }
                 if store.isOffline, !saved.recipes.isEmpty {
                     Text("You’re offline. Everything here still works.")
                         .textStyle(.label)
@@ -71,6 +75,6 @@ private struct SavedRow: View {
     }
 
     private var details: String {
-        [RecipeFormat.minutes(recipe.totalMinutes), recipe.cookFirstName ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        [RecipeFormat.minutes(recipe.totalMinutes), recipe.isOnlyOnPhone ? "Only on this phone" : recipe.cookFirstName ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
