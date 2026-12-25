@@ -206,7 +206,7 @@ struct RecipeForm: View {
                 try await RecipeAPI().submit(draft, from: name)
                 wasSent = true
             } catch {
-                message = error.errorDescription
+                message = error.localizedDescription
             }
         }
     }
