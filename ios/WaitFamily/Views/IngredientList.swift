@@ -6,7 +6,6 @@ struct IngredientList: View {
     let factor: Double
 
     @Environment(CookProgress.self) private var progress
-    @ScaledMetric(relativeTo: .body) private var boxSize: CGFloat = 26
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -32,15 +31,7 @@ struct IngredientList: View {
         let isChecked = isChecked(index)
         return Button { progress.toggle(index, in: .ingredients, of: recipe) } label: {
             HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(isChecked ? Color.sage : .paper)
-                    .strokeBorder(isChecked ? Color.sage : .lineStrong, lineWidth: 1.5)
-                    .frame(width: boxSize, height: boxSize)
-                    .overlay {
-                        if isChecked {
-                            Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
-                        }
-                    }
+                CheckBox(isChecked: isChecked)
                 EmphasizedText(ingredient: line)
                     .strikethrough(isChecked)
                     .foregroundStyle(isChecked ? Color.inkFaint : .ink)

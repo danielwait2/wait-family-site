@@ -81,6 +81,24 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
+struct CheckBox: View {
+    let isChecked: Bool
+
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 26
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 7)
+            .fill(isChecked ? Color.sage : .paper)
+            .strokeBorder(isChecked ? Color.sage : .lineStrong, lineWidth: 1.5)
+            .frame(width: size, height: size)
+            .overlay {
+                if isChecked {
+                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                }
+            }
+    }
+}
+
 /// A row of chips that scrolls sideways past the screen's margins.
 struct ChipRow<Content: View>: View {
     @ViewBuilder let content: Content

@@ -34,6 +34,12 @@ enum IngredientScaler {
         return Line(amount: format(low * factor) + joiner + format(high * factor), rest: rest)
     }
 
+    /// Where the amount at the start of a line stops, or nil when the line doesn't start with one.
+    static func amountEnd(in line: String) -> String.Index? {
+        leadingQuantity.firstMatch(in: line, range: NSRange(line.startIndex..., in: line))
+            .flatMap { Range($0.range, in: line)?.upperBound }
+    }
+
     private static func scaleAddedAmount(in rest: String, by factor: Double) -> String {
         guard let plus = rest.range(of: #"\+\s*"#, options: .regularExpression) else { return rest }
         return rest[..<plus.upperBound] + scale(String(rest[plus.upperBound...]), by: factor).text
