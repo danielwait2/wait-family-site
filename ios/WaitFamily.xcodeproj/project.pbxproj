@@ -284,7 +284,6 @@
 		FA000000000000000000004D = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Core/HeldBack.swift,
 				Core/Recipe.swift,
 				Core/RecipeAPI.swift,
 				Core/RecipeCategory.swift,
