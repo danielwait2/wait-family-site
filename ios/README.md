@@ -5,6 +5,8 @@ A native SwiftUI app for the family cookbook. It reads recipes, family stories a
 - `WaitFamily/Core`: recipes, search, scaling, the meal plan, blog posts and the API, with no UI code
 - `WaitFamily/Import`: reading recipes from web pages and photos. Reading text and Paprika or Mela files is in `Core`.
 - `WaitFamily/Groceries`: adding ingredients to a list in Apple Reminders. Choosing what to call each item is in `Core`.
+- `WaitFamily/Voice`: listening for spoken commands in cook mode, with Apple's on-device speech recognition. The commands
+  themselves are in `Core/VoiceCommand.swift`. Audio must never be saved or leave the phone: the privacy page promises that.
 - `WaitFamily/Timers`: the AlarmKit alarms that ring when a timer ends
 - `WaitFamilyWidgets`: a running timer on the lock screen and in the Dynamic Island. AlarmKit needs this to ring reliably.
 - `WaitFamilyShare`: the share sheet extension that reads a recipe from Safari. It leaves recipes in a folder shared with the app
@@ -32,6 +34,8 @@ Delete the build folder afterwards.
 In debug builds, setting `WAIT_FAMILY_OFFLINE` in the environment fails every web request, to check what works offline.
 Setting `WAIT_FAMILY_FAKE_POSTS` answers "I made this" on the phone, so nothing is sent to the live site.
 Any test that submits something must set it.
+Speech recognition doesn't run in the simulator. Setting `WAIT_FAMILY_FAKE_SPEECH` to phrases separated by `|` makes
+hands-free cook mode hear them instead, one every few seconds.
 
 ## TestFlight
 

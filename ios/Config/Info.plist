@@ -11,6 +11,8 @@
 	<string>Cooking timers ring when they finish, even if your iPhone is locked or on silent.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of a recipe card or cookbook page to turn it into a recipe.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hands-free cook mode listens for words like “next” and “back”. Your iPhone understands them itself, and nothing is recorded or sent.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Add ingredients to the Reminders list you pick, and check what is already on it.</string>
 	<key>CFBundleDocumentTypes</key>
