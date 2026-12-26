@@ -163,10 +163,6 @@ struct RecipeStoreTests {
         #expect(store.categories.map(\.count) == [2, 1])
     }
 
-    @Test func leavesOutHeldBackRecipes() async throws {
-        #expect(try await Self.api(200, #"[{"id":1,"title":"A"},{"id":42,"title":"B"}]"#).recipes().map(\.id) == [1])
-    }
-
     @Test func reportsServerErrors() async {
         let store = RecipeStore(api: Self.api(500, "{}"))
         await store.refresh()

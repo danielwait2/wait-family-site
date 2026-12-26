@@ -1,8 +1,5 @@
 /// What the site has that the app leaves out for now.
 enum HeldBack {
-    /// Recipe ids.
-    static let recipes: Set<Int> = [2, 20, 21, 26, 32, 33, 42]
-
     /// Post numbers from The Wait Room, as in `BlogPost.number`.
     static let posts: Set<String> = [
         "87177198432570198", "178384690666939849", "550476725692801670", "847522853974704399", "855482625524725688",
