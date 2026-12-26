@@ -4,7 +4,7 @@ import Testing
 
 private func soup(
     id: Int = 1, title: String = "Soup", ingredients: [String] = ["Salt", "Water", "Salt"],
-    steps: [String] = ["Boil", "Simmer", "Serve"], photo: String? = "https://example.com/a.jpg"
+    steps: [String] = ["Boil", "Simmer", "Serve"], photo: String? = "https://thewaitfamily.com/a.jpg"
 ) throws -> Recipe {
     var fields: [String: Any] = ["id": id, "title": title, "ingredients": ingredients, "steps": steps, "serves": 4, "prepTime": 5]
     fields["imageUrl"] = photo
@@ -95,7 +95,7 @@ struct SavedRecipesTests {
         try saved.save(try soup(id: 2))
         await saved.downloadMissingPhotos()
 
-        let edited = try soup(id: 1, title: "Better soup", photo: "https://example.com/b.jpg")
+        let edited = try soup(id: 1, title: "Better soup", photo: "https://thewaitfamily.com/b.jpg")
         saved.update(from: [edited, try soup(id: 3)])
         #expect(Set(saved.recipes.map(\.title)) == ["Better soup", "Soup"])
         #expect(saved.photoFile(for: edited) == nil)
