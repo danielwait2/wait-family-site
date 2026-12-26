@@ -60,6 +60,7 @@ struct PlanRecipePicker: View {
                             RecipeRow(recipe: recipe) {
                                 Image(systemName: "plus").foregroundStyle(Color.accentInk).accessibilityHidden(true)
                             }
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility3) // Any larger and long words break in two.
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("pick-recipe")

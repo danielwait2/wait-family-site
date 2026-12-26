@@ -143,6 +143,7 @@ struct MealPlanView: View {
             HStack(spacing: 8) {
                 NavigationLink(value: Opened(recipe: recipe, scale: scale)) {
                     RecipeRow(recipe: recipe, amount: scale.label) {}
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3) // Any larger and long words break in two.
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("planned-meal")
