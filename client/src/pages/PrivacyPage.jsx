@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <div>
           <h1>Privacy</h1>
           <p className="page-sub">
-            For thewaitfamily.com and the Wait Family iPhone app. Last updated December 25, 2026.
+            For thewaitfamily.com and the Wait Family iPhone app. Last updated December 26, 2026.
           </p>
         </div>
       </div>
@@ -45,6 +45,10 @@ export default function PrivacyPage() {
           Checkmarks, saved recipes, timers, and the name you last used for a note are kept in your browser or on your
           iPhone. We don&rsquo;t receive them. In the app, photos of recipe cards are turned into text on the phone, and
           a recipe you import from a link is loaded straight from that website.
+        </p>
+        <p>
+          If you use the grocery list, the app adds ingredients to the Apple Reminders list you pick and checks what is
+          already on it. That stays between the app and Reminders, and the items stay there if you delete the app.
         </p>
 
         <h2>Technical information</h2>
