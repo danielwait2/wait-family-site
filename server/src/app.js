@@ -55,7 +55,9 @@ const RECIPE_TEXT_LIMITS = [
 const BUSY_MESSAGE = "We've had a lot sent in lately. Please try again later.";
 const BLOG_FEED_URL =
   process.env.BLOG_FEED_URL ||
-  "https://phxwaitroom.blogspot.com/feeds/posts/default?alt=json&max-results=200";
+  "https://phxwaitroom.blogspot.com/feeds/posts/default?alt=json";
+// Blogger returns at most this many posts per request, whatever is asked for.
+const BLOG_PAGE_SIZE = 150;
 const BLOG_CACHE_TTL = Number(process.env.BLOG_CACHE_TTL || 15 * 60 * 1000);
 const MONTH_NAMES = [
   "January",
@@ -192,19 +194,67 @@ const buildArchive = (posts) => {
     }));
 };
 
+const blogFeedUrl = (params, postId) => {
+  const url = new URL(BLOG_FEED_URL);
+  if (postId) url.pathname = `${url.pathname.replace(/\/$/, "")}/${postId}`;
+  url.searchParams.set("alt", "json");
+  url.searchParams.delete("max-results");
+  Object.entries(params).forEach(([key, value]) =>
+    url.searchParams.set(key, String(value))
+  );
+  return url;
+};
+
+const fetchBlogFeed = async (startIndex, count) => {
+  const response = await fetch(
+    blogFeedUrl({ "start-index": startIndex, "max-results": count })
+  );
+  if (!response.ok) {
+    throw new Error("Could not load the Wait Room blog feed");
+  }
+  const { feed } = await response.json();
+  return { ...feed, entry: Array.isArray(feed?.entry) ? feed.entry : [] };
+};
+
+// Asks again from where Blogger stopped if it sends fewer posts than requested.
+const fetchBlogEntries = async (startIndex, count) => {
+  const entries = [];
+  while (entries.length < count) {
+    const { entry } = await fetchBlogFeed(
+      startIndex + entries.length,
+      count - entries.length
+    );
+    if (!entry.length) break;
+    entries.push(...entry);
+  }
+  return entries;
+};
+
+const fetchWholeBlog = async () => {
+  const feed = await fetchBlogFeed(1, BLOG_PAGE_SIZE);
+  const total = Number(feed.openSearch$totalResults?.$t) || 0;
+  const ranges = [];
+  for (let start = feed.entry.length + 1; start <= total; start += BLOG_PAGE_SIZE) {
+    ranges.push(
+      fetchBlogEntries(start, Math.min(BLOG_PAGE_SIZE, total - start + 1))
+    );
+  }
+  const rest = await Promise.all(ranges);
+  return { feed, entries: feed.entry.concat(...rest) };
+};
+
 const loadBlogFeed = async () => {
   if (blogCache.payload && Date.now() - blogCache.timestamp < BLOG_CACHE_TTL) {
     return blogCache.payload;
   }
 
-  const response = await fetch(BLOG_FEED_URL);
-  if (!response.ok) {
-    throw new Error("Could not load the Wait Room blog feed");
-  }
-  const data = await response.json();
-  const entries = Array.isArray(data?.feed?.entry) ? data.feed.entry : [];
+  const { feed, entries } = await fetchWholeBlog();
   const posts = entries
-    .map((entry) => normalizeBlogPost(entry))
+    .map((entry) => {
+      // The full text of every post is too much for one response. It comes from /api/blog/posts/:id.
+      const { contentHtml: _contentHtml, ...post } = normalizeBlogPost(entry);
+      return post;
+    })
     .filter((post) => Boolean(post.publishedAt))
     .sort(
       (a, b) =>
@@ -215,9 +265,9 @@ const loadBlogFeed = async () => {
     posts,
     archive: buildArchive(posts),
     source: {
-      title: data?.feed?.title?.$t || "The Wait Room",
+      title: feed?.title?.$t || "The Wait Room",
       link:
-        data?.feed?.link?.find((item) => item.rel === "alternate")?.href ||
+        feed?.link?.find((item) => item.rel === "alternate")?.href ||
         "https://phxwaitroom.blogspot.com/",
     },
   };
@@ -670,7 +720,29 @@ app.get("/api/family", async (_req, res, next) => {
 app.get("/api/blog/posts", async (_req, res, next) => {
   try {
     const payload = await loadBlogFeed();
+    // Loading the whole blog takes several requests, so let the host's cache answer most visits.
+    res.set(
+      "Cache-Control",
+      "public, max-age=0, s-maxage=900, stale-while-revalidate=86400"
+    );
     res.json(payload);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// The number at the end of a post's id, such as 249 in "tag:blogger.com,1999:blog-1.post-249".
+app.get("/api/blog/posts/:id(\\d+)", async (req, res, next) => {
+  try {
+    const response = await fetch(blogFeedUrl({}, req.params.id));
+    if (response.status === 404 || response.status === 400) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    if (!response.ok) {
+      throw new Error("Could not load that Wait Room post");
+    }
+    const { entry } = await response.json();
+    res.json(normalizeBlogPost(entry));
   } catch (error) {
     next(error);
   }

@@ -5,6 +5,8 @@ struct WaitFamilyApp: App {
     @State private var store = RecipeStore()
     @State private var router = AppRouter()
     @State private var progress = CookProgress()
+    @State private var stories = RemoteList<FamilyStory> { try await RecipeAPI().familyStories() }
+    @State private var posts = RemoteList<BlogPost> { try await RecipeAPI().blogPosts() }
     @State private var saved = SavedRecipes(
         folder: .applicationSupportDirectory.appending(path: "SavedRecipes"),
         downloadPhoto: PhotoLoader.data(at:)
@@ -26,6 +28,8 @@ struct WaitFamilyApp: App {
                 .environment(router)
                 .environment(saved)
                 .environment(progress)
+                .environment(stories)
+                .environment(posts)
                 .environment(KitchenTimers.shared)
         }
     }
@@ -43,7 +47,7 @@ private final class NoConnection: URLProtocol {
     override func stopLoading() {}
 }
 
-/// Answers "I made this" on the phone, so tests can submit without adding anything to the live site.
+/// Answers "I made this" and new recipes on the phone, so tests can submit without adding anything to the live site.
 private final class FakePosts: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { request.httpMethod == "POST" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }

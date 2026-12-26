@@ -27,7 +27,7 @@ struct RecipeDetailView: View {
     }
 
     /// Picks up edits when the list refreshes, and keeps showing the recipe if it was taken down meanwhile.
-    private var recipe: Recipe { store.recipes.first { $0.id == opened.id } ?? opened }
+    private var recipe: Recipe { store.recipes.first { $0.id == opened.id } ?? saved.recipe(id: opened.id) ?? opened }
 
     var body: some View {
         ScrollView {
@@ -83,7 +83,11 @@ struct RecipeDetailView: View {
                         Label("Share recipe", systemImage: "square.and.arrow.up")
                     }
                 }
-                saveButton
+                if recipe.isOnlyOnPhone {
+                    Button("Edit recipe", systemImage: "pencil") { router.adding = .edit(recipe) }
+                } else {
+                    saveButton
+                }
             }
         }
         .fullScreenCover(item: $cooking, onDismiss: askIfMade) { session in

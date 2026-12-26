@@ -25,8 +25,19 @@ struct RootView: View {
                     SavedView().recipeDestination()
                 }
             }
+            Tab("Stories", systemImage: "text.bubble", value: AppRouter.Tab.stories) {
+                NavigationStack {
+                    StoriesView()
+                        .timerTray()
+                        .navigationDestination(for: BlogPost.self) { BlogPostView(post: $0).timerTray() }
+                }
+            }
         }
         .tint(.accent)
+        .sheet(item: $router.adding) { AddRecipeView(request: $0) }
+        .onOpenURL { url in
+            if url.isFileURL { router.adding = .file(url) }
+        }
         .preferredColorScheme(.light)
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }

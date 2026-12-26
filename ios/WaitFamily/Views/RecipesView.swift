@@ -9,14 +9,18 @@ struct RecipesView: View {
         @Bindable var router = router
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Recipes")
-                        .textStyle(.largeTitle)
-                        .foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Our shared family cookbook")
-                        .textStyle(.body)
-                        .foregroundStyle(Color.inkSoft)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Recipes")
+                            .textStyle(.largeTitle)
+                            .foregroundStyle(Color.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Our shared family cookbook")
+                            .textStyle(.body)
+                            .foregroundStyle(Color.inkSoft)
+                    }
+                    Spacer()
+                    AddRecipeButton()
                 }
                 SearchField(prompt: "Name, ingredient, or cook", text: $router.filter.query)
                 categoryChips
