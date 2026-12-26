@@ -8,12 +8,12 @@
 		FA0000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WaitFamilyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA0000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WaitFamilyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		FA000000000000000000000B = {isa = PBXGroup; children = (FA000000000000000000000A, FA0000000000000000000031); path = Config; sourceTree = "<group>"; };
-		FA0000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = WaitFamily; sourceTree = "<group>"; };
+		FA000000000000000000000B = {isa = PBXGroup; children = (FA000000000000000000000A, FA0000000000000000000031, FA0000000000000000000041, FA0000000000000000000042); path = Config; sourceTree = "<group>"; };
+		FA0000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FA000000000000000000004D); path = WaitFamily; sourceTree = "<group>"; };
 		FA0000000000000000000008 = {isa = PBXFileSystemSynchronizedRootGroup; path = WaitFamilyTests; sourceTree = "<group>"; };
 		FA0000000000000000000009 = {isa = PBXFileSystemSynchronizedRootGroup; path = WaitFamilyUITests; sourceTree = "<group>"; };
-		FA0000000000000000000003 = {isa = PBXGroup; children = (FA0000000000000000000004, FA0000000000000000000030, FA0000000000000000000005, FA0000000000000000000006); name = Products; sourceTree = "<group>"; };
-		FA0000000000000000000002 = {isa = PBXGroup; children = (FA0000000000000000000007, FA0000000000000000000032, FA0000000000000000000033, FA0000000000000000000008, FA0000000000000000000009, FA000000000000000000000B, FA0000000000000000000003); sourceTree = "<group>"; };
+		FA0000000000000000000003 = {isa = PBXGroup; children = (FA0000000000000000000004, FA0000000000000000000030, FA0000000000000000000040, FA0000000000000000000005, FA0000000000000000000006); name = Products; sourceTree = "<group>"; };
+		FA0000000000000000000002 = {isa = PBXGroup; children = (FA0000000000000000000007, FA0000000000000000000032, FA0000000000000000000033, FA0000000000000000000043, FA0000000000000000000008, FA0000000000000000000009, FA000000000000000000000B, FA0000000000000000000003); sourceTree = "<group>"; };
 		FA000000000000000000000F = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -71,6 +71,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
 				INFOPLIST_FILE = "Config/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wait Family";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.food-and-drink";
@@ -88,6 +89,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
 				INFOPLIST_FILE = "Config/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Wait Family";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.food-and-drink";
@@ -153,7 +155,7 @@
 			buildConfigurationList = FA0000000000000000000014;
 			buildPhases = (FA000000000000000000001F, FA0000000000000000000020, FA0000000000000000000021, FA000000000000000000003A);
 			buildRules = ();
-			dependencies = (FA0000000000000000000038);
+			dependencies = (FA0000000000000000000038, FA0000000000000000000048);
 			fileSystemSynchronizedGroups = (FA0000000000000000000007, FA0000000000000000000032);
 			name = WaitFamily;
 			productName = WaitFamily;
@@ -224,7 +226,7 @@
 		FA0000000000000000000037 = {isa = PBXContainerItemProxy; containerPortal = FA0000000000000000000001; proxyType = 1; remoteGlobalIDString = FA000000000000000000003E; remoteInfo = WaitFamilyWidgets; };
 		FA0000000000000000000038 = {isa = PBXTargetDependency; target = FA000000000000000000003E; targetProxy = FA0000000000000000000037; };
 		FA0000000000000000000039 = {isa = PBXBuildFile; fileRef = FA0000000000000000000030; settings = {ATTRIBUTES = (RemoveHeadersOnCopy); }; };
-		FA000000000000000000003A = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (FA0000000000000000000039); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		FA000000000000000000003A = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (FA0000000000000000000039, FA0000000000000000000049); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 		FA000000000000000000003B = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		FA000000000000000000003C = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		FA000000000000000000003D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -240,6 +242,78 @@
 			productReference = FA0000000000000000000030;
 			productType = "com.apple.product-type.app-extension";
 		};
+		FA0000000000000000000040 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WaitFamilyShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA0000000000000000000041 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Share-Info.plist"; sourceTree = "<group>"; };
+		FA0000000000000000000042 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AppGroup.entitlements; sourceTree = "<group>"; };
+		FA0000000000000000000043 = {isa = PBXFileSystemSynchronizedRootGroup; path = WaitFamilyShare; sourceTree = "<group>"; };
+		FA0000000000000000000044 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Wait Family";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.thewaitfamily.app.share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+			};
+			name = Debug;
+		};
+		FA0000000000000000000045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Wait Family";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.thewaitfamily.app.share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+			};
+			name = Release;
+		};
+		FA0000000000000000000046 = {isa = XCConfigurationList; buildConfigurations = (FA0000000000000000000044, FA0000000000000000000045); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FA0000000000000000000047 = {isa = PBXContainerItemProxy; containerPortal = FA0000000000000000000001; proxyType = 1; remoteGlobalIDString = FA000000000000000000004E; remoteInfo = WaitFamilyShare; };
+		FA0000000000000000000048 = {isa = PBXTargetDependency; target = FA000000000000000000004E; targetProxy = FA0000000000000000000047; };
+		FA0000000000000000000049 = {isa = PBXBuildFile; fileRef = FA0000000000000000000040; settings = {ATTRIBUTES = (RemoveHeadersOnCopy); }; };
+		FA000000000000000000004A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FA000000000000000000004B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FA000000000000000000004C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		FA000000000000000000004D = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Core/Recipe.swift,
+				Core/RecipeAPI.swift,
+				Core/RecipeCategory.swift,
+				Core/RecipeDraft.swift,
+				Core/RecipeFields.swift,
+				Core/RecipeFormat.swift,
+				Core/RecipeLink.swift,
+				Core/SharedInbox.swift,
+				Core/WebRecipe.swift,
+				Design/Controls.swift,
+				Design/Theme.swift,
+				Design/Typography.swift,
+				Fonts/Fraunces.ttf,
+				Fonts/SourceSans3.ttf,
+				Import/RecipePageLoader.swift,
+			);
+			target = FA000000000000000000004E;
+		};
+		FA000000000000000000004E = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA0000000000000000000046;
+			buildPhases = (FA000000000000000000004A, FA000000000000000000004B, FA000000000000000000004C);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (FA0000000000000000000043);
+			name = WaitFamilyShare;
+			productName = WaitFamilyShare;
+			productReference = FA0000000000000000000040;
+			productType = "com.apple.product-type.app-extension";
+		};
 		FA0000000000000000000001 = {
 			isa = PBXProject;
 			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {FA000000000000000000000D = {TestTargetID = FA000000000000000000000C; }; FA000000000000000000000E = {TestTargetID = FA000000000000000000000C; }; }; };
@@ -252,7 +326,7 @@
 			productRefGroup = FA0000000000000000000003;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (FA000000000000000000000C, FA000000000000000000003E, FA000000000000000000000D, FA000000000000000000000E);
+			targets = (FA000000000000000000000C, FA000000000000000000003E, FA000000000000000000004E, FA000000000000000000000D, FA000000000000000000000E);
 		};
 	};
 	rootObject = FA0000000000000000000001;

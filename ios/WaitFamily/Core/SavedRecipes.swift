@@ -64,6 +64,14 @@ final class SavedRecipes {
         return recipe
     }
 
+    /// Moves in the recipes kept from the share sheet. One that can't be saved stays in the inbox for next time.
+    func collect(from inbox: SharedInbox) {
+        for recipe in inbox.recipes() {
+            guard (try? save(recipe)) != nil else { continue }
+            inbox.remove(recipe)
+        }
+    }
+
     func recipe(id: Int) -> Recipe? { entries[id]?.recipe }
 
     func remove(_ recipe: Recipe) throws {
