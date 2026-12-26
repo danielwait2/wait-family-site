@@ -36,6 +36,7 @@ export default function BlogPage() {
   const [archive, setArchive] = useState([]);
   const [sourceLink, setSourceLink] = useState('https://phxwaitroom.blogspot.com/');
   const [filters, setFilters] = useState(defaultFilters);
+  const [yearsShown, setYearsShown] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -109,6 +110,11 @@ export default function BlogPage() {
     [groupedByYear]
   );
 
+  // The whole blog is too much to draw at once, so start with the newest year and add older ones on request.
+  const isFiltered = Boolean(filters.year || filters.month);
+  const visibleYears = isFiltered ? orderedYears : orderedYears.slice(0, yearsShown);
+  const nextYear = isFiltered ? undefined : orderedYears[yearsShown];
+
   const handleArchiveClick = (year, month) => {
     setFilters({
       year: year?.toString() || '',
@@ -165,7 +171,7 @@ export default function BlogPage() {
             <a className="primary-btn" href={sourceLink} target="_blank" rel="noreferrer">
               Visit the full blog ↗
             </a>
-            {filters.year || filters.month ? (
+            {isFiltered ? (
               <button type="button" className="ghost-btn" onClick={clearFilters}>
                 Clear filters
               </button>
@@ -193,7 +199,7 @@ export default function BlogPage() {
                       onClick={() => handleArchiveClick(bucket.year)}
                     >
                       <span>{bucket.year}</span>
-                      <span className="muted">{bucket.total} posts</span>
+                      <span className="muted">{bucket.total} {bucket.total === 1 ? 'post' : 'posts'}</span>
                     </button>
                     {bucket.months?.length ? (
                       <div className="archive-months">
@@ -243,7 +249,7 @@ export default function BlogPage() {
             </div>
           ) : null}
 
-          {orderedYears.map((year) => (
+          {visibleYears.map((year) => (
             <div key={year} className="blog-year-group">
               <h3 className="blog-year-heading">{year}</h3>
               <div className="blog-year-feed">
@@ -251,6 +257,12 @@ export default function BlogPage() {
               </div>
             </div>
           ))}
+
+          {nextYear ? (
+            <button type="button" className="ghost-btn" onClick={() => setYearsShown(yearsShown + 1)}>
+              Show {nextYear}
+            </button>
+          ) : null}
         </div>
       </div>
     </section>
