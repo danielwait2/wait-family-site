@@ -64,6 +64,9 @@ struct GrocerySheet: View {
         }
     }
 
+    /// Lines for the same thing count once, matching what is added.
+    private var pickedItems: [GroceryItem] { GroceryItem.items(from: lines.filter { picked.contains($0.id) }) }
+
     /// Skips tap water and anything already checked off on the recipe.
     private func isNeeded(_ line: GroceryLine) -> Bool {
         let recipe = portions[line.id.portion].recipe
@@ -115,7 +118,7 @@ struct GrocerySheet: View {
             }
             if let list = reminders.chosen {
                 Button { add(to: list) } label: {
-                    Text(isAdding ? "Adding…" : "Add \(picked.count) to \(list.title)")
+                    Text(isAdding ? "Adding…" : "Add \(pickedItems.count) to \(list.title)")
                 }
                 .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
                 .disabled(isAdding || picked.isEmpty)
@@ -176,7 +179,7 @@ struct GrocerySheet: View {
     private func add(to list: GroceryReminders.List) {
         isAdding = true
         errorMessage = nil
-        let items = GroceryItem.items(from: lines.filter { picked.contains($0.id) })
+        let items = pickedItems
         Task {
             defer { isAdding = false }
             do throws(GroceryReminders.Problem) {
@@ -207,7 +210,8 @@ private struct GroceryListPicker: View {
                     Text("Sort by aisle").textStyle(.cardTitle).foregroundStyle(Color.ink)
                     Text("""
                     Reminders sorts a list by aisle when its type is Groceries. To make one, open Reminders, tap Add List, \
-                    name it, tap List Type, then Groceries. Then come back and pick it here.
+                    name it, tap List Type, then Groceries. Then come back and pick it here. List Type only shows when iCloud is on \
+                    for Reminders.
                     """)
                     .textStyle(.body)
                     .foregroundStyle(Color.inkSoft)
