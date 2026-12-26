@@ -10,7 +10,7 @@ enum RecipePageLoader {
         var errorDescription: String? {
             switch self {
             case .unreachable: "That page couldn’t be opened. Check the link and your connection."
-            case .noRecipe: "No recipe was found on that page. Copy the recipe from the page and use “Paste the text” instead."
+            case .noRecipe: "No recipe was found on that page. Copy the recipe from the page, then use “Paste the text” under Add a recipe."
             }
         }
     }
