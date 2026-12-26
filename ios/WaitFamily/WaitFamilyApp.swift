@@ -12,6 +12,8 @@ struct WaitFamilyApp: App {
         downloadPhoto: PhotoLoader.data(at:)
     )
 
+    @State private var plan = MealPlan(folder: .applicationSupportDirectory.appending(path: "MealPlan"))
+
     init() {
         #if DEBUG
         if ProcessInfo.processInfo.environment["WAIT_FAMILY_OFFLINE"] != nil { URLProtocol.registerClass(NoConnection.self) }
@@ -27,6 +29,7 @@ struct WaitFamilyApp: App {
                 .environment(store)
                 .environment(router)
                 .environment(saved)
+                .environment(plan)
                 .environment(progress)
                 .environment(stories)
                 .environment(posts)

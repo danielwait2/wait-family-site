@@ -9,6 +9,7 @@ struct RecipeDetailView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(AppRouter.self) private var router
     @Environment(SavedRecipes.self) private var saved
+    @Environment(MealPlan.self) private var plan
     @Environment(CookProgress.self) private var progress
     @Environment(\.dynamicTypeSize) private var textSize
     private let opened: Recipe
@@ -21,10 +22,12 @@ struct RecipeDetailView: View {
     @State private var showsMadeThis = false
     @State private var isPreparingPrint = false
     @State private var showsGroceries = false
+    @State private var showsPlanning = false
 
-    init(recipe: Recipe) {
+    /// `scale` is how much to make when it was already decided, as it is in the meal plan.
+    init(recipe: Recipe, scale: ServingScale? = nil) {
         opened = recipe
-        _scale = State(initialValue: ServingScale(baseServings: recipe.serves))
+        _scale = State(initialValue: scale ?? ServingScale(baseServings: recipe.serves))
     }
 
     /// Picks up edits when the list refreshes, and keeps showing the recipe if it was taken down meanwhile.
@@ -48,6 +51,7 @@ struct RecipeDetailView: View {
                         }
                         .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
                     }
+                    planning
                     Picker("Recipe section", selection: $section) {
                         ForEach(Section.allCases, id: \.self) { Text($0.rawValue) }
                     }
@@ -96,6 +100,7 @@ struct RecipeDetailView: View {
             CookModeView(session: session) { finishedCooking = true }
         }
         .sheet(isPresented: $showsMadeThis) { MadeThisForm(recipe: recipe) }
+        .sheet(isPresented: $showsPlanning) { PlanMealSheet(recipe: recipe, scale: scale) }
         .sheet(isPresented: $showsGroceries) {
             GrocerySheet(portions: [RecipePortion(recipe: recipe, factor: scale.factor)])
         }
@@ -122,6 +127,20 @@ struct RecipeDetailView: View {
             }
             RecipePrinter.present(printout)
         }
+    }
+
+    private var planning: some View {
+        VStack(spacing: 8) {
+            Button { showsPlanning = true } label: { Label("Plan this meal", systemImage: "calendar") }
+                .buttonStyle(SecondaryButtonStyle())
+            if let day = plan.nextDay(for: recipe) {
+                Text("On your plan for \(day.name()), \(day.monthAndDay)")
+                    .textStyle(.label)
+                    .foregroundStyle(Color.sage)
+                    .accessibilityIdentifier("planned-day")
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var saveButton: some View {
@@ -261,7 +280,7 @@ struct RecipeDetailView: View {
     }
 }
 
-private struct ServingStepper: View {
+struct ServingStepper: View {
     @Binding var scale: ServingScale
     @Environment(\.dynamicTypeSize) private var textSize
 
