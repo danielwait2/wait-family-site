@@ -30,7 +30,7 @@ struct ShareView: View {
             .navigationTitle("Wait Family")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if case .kept = phase {} else {
+                if !isKept {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: close) }
                 }
             }
@@ -49,6 +49,10 @@ struct ShareView: View {
         } message: {
             Text("Your iPhone may be out of space.")
         }
+    }
+
+    private var isKept: Bool {
+        if case .kept = phase { true } else { false }
     }
 
     private var loading: some View {
