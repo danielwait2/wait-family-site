@@ -26,7 +26,7 @@ struct RecipeAPI: Sendable {
         let (data, status) = try await send(request("api/recipes"))
         guard status == 200 else { throw Failure.server }
         do {
-            return try JSONDecoder().decode(LenientList<Recipe>.self, from: data).elements.filter { !HeldBack.recipes.contains($0.id) }
+            return try JSONDecoder().decode(LenientList<Recipe>.self, from: data).elements
         } catch {
             throw Failure.server
         }
