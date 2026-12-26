@@ -14,9 +14,9 @@ final class SafariShareUITests: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         safari.open(try XCTUnwrap(URL(string: "https://www.kingarthurbaking.com/recipes/classic-birthday-cake-recipe")))
         XCTAssertTrue(safari.webViews.staticTexts["Classic Birthday Cake"].firstMatch.waitForExistence(timeout: 40))
-        // Safari keeps Share behind its More button when the address bar is compact.
+        // Safari keeps Share behind its Page Menu button when the address bar is compact.
         let share = safari.buttons["Share"].firstMatch
-        if !share.waitForExistence(timeout: 3) { safari.buttons["More"].firstMatch.tap() }
+        if !share.waitForExistence(timeout: 3) { safari.buttons["MoreMenuButton"].firstMatch.tap() }
         XCTAssertTrue(share.waitForExistence(timeout: 5))
         share.tap()
         let wait = safari.cells["Wait Family"].firstMatch
