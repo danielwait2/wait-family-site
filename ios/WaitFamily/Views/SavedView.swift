@@ -26,7 +26,13 @@ struct SavedView: View {
                 }
                 LazyVStack(spacing: 0) {
                     ForEach(saved.recipes) { recipe in
-                        NavigationLink(value: recipe) { SavedRow(recipe: recipe) }
+                        NavigationLink(value: recipe) {
+                            RecipeRow(recipe: recipe) {
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(Color.inkFaint)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("saved-recipe")
                     }
@@ -47,8 +53,12 @@ struct SavedView: View {
     }
 }
 
-private struct SavedRow: View {
+/// A recipe in a list, with a small photo.
+struct RecipeRow<Accessory: View>: View {
     let recipe: Recipe
+    /// Shown first under the title, such as how many it is planned for.
+    var amount = ""
+    @ViewBuilder let accessory: Accessory
 
     var body: some View {
         HStack(spacing: 14) {
@@ -65,9 +75,7 @@ private struct SavedRow: View {
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .foregroundStyle(Color.inkFaint)
-                .accessibilityHidden(true)
+            accessory
         }
         .padding(.vertical, 14)
         .contentShape(.rect)
@@ -75,6 +83,6 @@ private struct SavedRow: View {
     }
 
     private var details: String {
-        [RecipeFormat.minutes(recipe.totalMinutes), recipe.isOnlyOnPhone ? "Only on this phone" : recipe.cookFirstName ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        [amount, RecipeFormat.minutes(recipe.totalMinutes), recipe.isOnlyOnPhone ? "Only on this phone" : recipe.cookFirstName ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

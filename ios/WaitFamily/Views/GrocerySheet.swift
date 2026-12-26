@@ -5,6 +5,8 @@ import UIKit
 struct GrocerySheet: View {
     private let portions: [RecipePortion]
     private let lines: [GroceryLine]
+    private let skipsChecked: Bool
+    private let onAdded: () -> Void
 
     @Environment(CookProgress.self) private var progress
     @Environment(\.dismiss) private var dismiss
@@ -18,8 +20,12 @@ struct GrocerySheet: View {
     @State private var errorMessage: String?
     @State private var result: GroceryMerge?
 
-    init(portions: [RecipePortion]) {
+    /// `skipsChecked` leaves out ingredients checked off on the recipe. Turn it off for meals on later days,
+    /// because those checks are from the last time it was cooked.
+    init(portions: [RecipePortion], skipsChecked: Bool = true, onAdded: @escaping () -> Void = {}) {
         self.portions = portions
+        self.skipsChecked = skipsChecked
+        self.onAdded = onAdded
         lines = GroceryLine.lines(for: portions)
     }
 
@@ -70,7 +76,8 @@ struct GrocerySheet: View {
     /// Skips tap water and anything already checked off on the recipe.
     private func isNeeded(_ line: GroceryLine) -> Bool {
         let recipe = portions[line.id.portion].recipe
-        return !progress.isChecked(line.id.line, in: .ingredients, of: recipe) && !GroceryName(line: line.text.text).isWater
+        let isChecked = skipsChecked && progress.isChecked(line.id.line, in: .ingredients, of: recipe)
+        return !isChecked && !GroceryName(line: line.text.text).isWater
     }
 
     private var choices: some View {
@@ -184,6 +191,7 @@ struct GrocerySheet: View {
             defer { isAdding = false }
             do throws(GroceryReminders.Problem) {
                 result = try await reminders.add(items, to: list)
+                onAdded()
             } catch {
                 show(error)
             }
