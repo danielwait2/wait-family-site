@@ -65,15 +65,25 @@ struct SpeechReader {
 
 /// Converts microphone audio to the recognizer's format, which ignores any other. Only the audio thread uses it.
 final class BufferConverter: @unchecked Sendable {
-    private let converter: AVAudioConverter
+    private var converter: AVAudioConverter
 
     init?(from source: AVAudioFormat, to target: AVAudioFormat) {
-        guard let converter = AVAudioConverter(from: source, to: target) else { return nil }
-        converter.primeMethod = .none // Keeps the timing exact.
+        guard let converter = Self.converter(from: source, to: target) else { return nil }
         self.converter = converter
     }
 
+    private static func converter(from source: AVAudioFormat, to target: AVAudioFormat) -> AVAudioConverter? {
+        let converter = AVAudioConverter(from: source, to: target)
+        converter?.primeMethod = .none // Keeps the timing exact.
+        return converter
+    }
+
     func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        // Audio can arrive in another format than the microphone had before it started, and converting that fails.
+        if buffer.format != converter.inputFormat {
+            guard let matching = Self.converter(from: buffer.format, to: converter.outputFormat) else { return nil }
+            converter = matching
+        }
         let ratio = converter.outputFormat.sampleRate / converter.inputFormat.sampleRate
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 16
         guard let output = AVAudioPCMBuffer(pcmFormat: converter.outputFormat, frameCapacity: capacity) else { return nil }
