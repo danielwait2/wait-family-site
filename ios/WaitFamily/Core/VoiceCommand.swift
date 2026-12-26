@@ -19,7 +19,9 @@ enum VoiceCommand: Equatable, Sendable {
 
     /// Only a phrase that is a command from start to end counts, so ordinary talk in the kitchen doesn't turn the page.
     init?(_ phrase: String) {
-        let words = Self.normalize(phrase)
+        var words = Self.normalize(phrase)
+        // "Next, next" is someone saying it again before the page turned.
+        if let match = words.wholeMatch(of: /(.+?)(?: \1)+/) { words = String(match.1) }
         if words.wholeMatch(of: /(?:(?:go to |show |show me )?(?:the )?)?next(?: step| one)?|go next/) != nil {
             self = .next
         } else if words.wholeMatch(of: /(?:go )?back(?: (?:a|one) step)?|(?:go to |show |show me )?(?:the )?previous(?: step| one)?/) != nil {

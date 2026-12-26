@@ -4,7 +4,7 @@ import Testing
 
 struct VoiceCommandTests {
     @Test(arguments: [
-        ("Next.", VoiceCommand.next), ("Okay, next step please", .next), ("go to the next step", .next),
+        ("Next.", VoiceCommand.next), ("Okay, next step please", .next), ("go to the next step", .next), ("Next, next.", .next),
         ("Back", .back), ("Go back.", .back), ("previous step", .back),
         ("Step 3", .step(3)), ("go to step four", .step(4)), ("Step two.", .step(2)), ("step to", .step(2)),
         ("Ingredients", .showIngredients), ("show me the ingredients", .showIngredients),
@@ -21,7 +21,7 @@ struct VoiceCommandTests {
     @Test(arguments: [
         "", "Okay", "Next we need the butter", "What are we doing next week?", "I'll be right back", "step on it",
         "these ingredients are old", "is the timer done", "start a 1 1/2 hour timer", "start a 1½ hour timer",
-        "start a 1 hour 30 minute timer", "start a few minute timer", "step 2 of 5",
+        "start a 1 hour 30 minute timer", "start a few minute timer", "step 2 of 5", "next back",
     ])
     func ignoresOtherTalk(phrase: String) {
         #expect(VoiceCommand(phrase) == nil)
@@ -67,6 +67,8 @@ struct PhraseCollectorTests {
 private actor FakeListener: SpeechListener {
     struct Session {
         var phrases: [String] = []
+        /// What the recognizer settles on for a phrase, when that isn't what it first heard.
+        var corrections: [String: String] = [:]
         var problem: ListeningProblem?
         var becomesReady = true
     }
@@ -75,6 +77,8 @@ private actor FakeListener: SpeechListener {
     private(set) var started = 0
     private(set) var open = 0
     private(set) var mostOpen = 0
+    /// Makes the latest phrase final.
+    private var finish: () async -> Void = {}
 
     init(_ sessions: [Session]) { self.sessions = sessions }
 
@@ -89,7 +93,11 @@ private actor FakeListener: SpeechListener {
         let session = sessions.isEmpty ? Session() : sessions.removeFirst()
         if session.becomesReady { await onReady() }
         for (index, phrase) in session.phrases.enumerated() {
-            await onSpeech(HeardSpeech(text: phrase, start: Double(index), end: Double(index) + 0.5, isFinal: false))
+            let start = Double(index)
+            finish = {
+                await onSpeech(HeardSpeech(text: session.corrections[phrase] ?? phrase, start: start, end: start + 0.9, isFinal: true))
+            }
+            await onSpeech(HeardSpeech(text: phrase, start: start, end: start + 0.5, isFinal: false))
             try? await Task.sleep(for: .milliseconds(150))
         }
         if let problem = session.problem { throw problem }
@@ -98,7 +106,7 @@ private actor FakeListener: SpeechListener {
         await Task { try? await Task.sleep(for: .milliseconds(30)) }.value
     }
 
-    func endPhrase() async {}
+    func endPhrase() async { await finish() }
 }
 
 @MainActor
@@ -126,6 +134,17 @@ struct HandsFreeTests {
         #expect(handsFree.status == .listening)
         handsFree.turnOff()
         #expect(handsFree.status == .off)
+    }
+
+    /// The recognizer can stall on "next" partway through "next we need butter".
+    @Test func waitsForTheFinalWords() async {
+        let handsFree = make(FakeListener([.init(phrases: ["Next", "bag"], corrections: ["Next": "Next we need butter", "bag": "Back"])]))
+        var heard: [VoiceCommand] = []
+        handsFree.onCommand = { heard.append($0) }
+        handsFree.turnOn()
+        #expect(await becomesTrue { !heard.isEmpty })
+        #expect(heard == [.back])
+        handsFree.turnOff()
     }
 
     @Test func listensAgainAfterAnInterruption() async {

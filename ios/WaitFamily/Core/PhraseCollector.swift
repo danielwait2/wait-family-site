@@ -21,6 +21,9 @@ struct PhraseCollector {
         [finished, current].joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Whether the last words may still be corrected.
+    var isUnfinished: Bool { !current.isEmpty }
+
     /// Returns whether the phrase changed, which means someone is still speaking.
     mutating func add(_ speech: HeardSpeech) -> Bool {
         // The recognizer reports a phrase again once it is sure of it. Acting on that would repeat the command.

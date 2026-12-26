@@ -19,7 +19,7 @@ protocol SpeechListener: Sendable {
         onReady: @escaping @MainActor @Sendable () -> Void,
         onSpeech: @escaping @MainActor @Sendable (HeardSpeech) -> Void
     ) async throws(ListeningProblem)
-    /// Starts a new phrase, so the next words aren't joined to the last ones.
+    /// Makes the words so far final, taking in all the audio up to now, and starts a new phrase.
     func endPhrase() async
 }
 
@@ -46,6 +46,8 @@ final class HandsFree {
     private let retryDelay: Duration
     private var isOn = false
     private var collector = PhraseCollector()
+    /// Whether the phrase so far is being made final.
+    private var isEndingPhrase = false
     private var hasListened = false
     private var session: Task<Void, Never>?
     /// The last session, kept until the next one starts because it may still be letting go of the microphone.
@@ -103,6 +105,7 @@ final class HandsFree {
     private func run() async {
         while !Task.isCancelled {
             collector = PhraseCollector()
+            isEndingPhrase = false
             do throws(ListeningProblem) {
                 try await listener.listen(
                     onReady: { [weak self] in
@@ -127,14 +130,21 @@ final class HandsFree {
     }
 
     private func heard(_ speech: HeardSpeech) {
-        guard status == .listening, collector.add(speech) else { return }
+        guard status == .listening, collector.add(speech), !isEndingPhrase else { return }
         pauseTimer?.cancel()
         pauseTimer = Task {
             try? await Task.sleep(for: pause)
             guard !Task.isCancelled else { return }
-            let phrase = collector.take()
-            if let command = VoiceCommand(phrase) { onCommand(command) }
+            // The recognizer can fall behind and show only "next" while someone is saying "next we need butter".
+            isEndingPhrase = true
             await listener.endPhrase()
+            // The final words can arrive just after.
+            for _ in 0..<20 where collector.isUnfinished && !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            guard !Task.isCancelled else { return }
+            isEndingPhrase = false
+            if let command = VoiceCommand(collector.take()) { onCommand(command) }
         }
     }
 }
