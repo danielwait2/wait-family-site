@@ -20,6 +20,7 @@ struct RecipeDetailView: View {
     @State private var finishedCooking = false
     @State private var showsMadeThis = false
     @State private var isPreparingPrint = false
+    @State private var showsGroceries = false
 
     init(recipe: Recipe) {
         opened = recipe
@@ -94,6 +95,9 @@ struct RecipeDetailView: View {
             CookModeView(session: session) { finishedCooking = true }
         }
         .sheet(isPresented: $showsMadeThis) { MadeThisForm(recipe: recipe) }
+        .sheet(isPresented: $showsGroceries) {
+            GrocerySheet(portions: [RecipePortion(recipe: recipe, factor: scale.factor)])
+        }
         .alert("Couldn’t save this recipe", isPresented: $saveFailed) {
             Button("OK") {}
         } message: {
@@ -207,6 +211,11 @@ struct RecipeDetailView: View {
             ServingStepper(scale: $scale)
                 .padding(.bottom, 8)
             IngredientList(recipe: recipe, factor: scale.factor)
+            if !recipe.ingredients.isEmpty {
+                Button { showsGroceries = true } label: { Label("Add to grocery list", systemImage: "cart") }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, 20)
+            }
         }
     }
 
