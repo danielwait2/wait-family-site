@@ -95,25 +95,33 @@ struct ShareView: View {
     }
 
     private func kept(_ draft: RecipeDraft) -> some View {
-        VStack(spacing: 16) {
+        message {
             Image(systemName: "bookmark.fill").font(.largeTitle).foregroundStyle(Color.sage).accessibilityHidden(true)
             Text("It’s on your phone").textStyle(.title).foregroundStyle(Color.ink)
             Text("“\(draft.title)” is in Saved in the Wait Family app. Edit it there, or send it to the family.")
                 .textStyle(.body)
                 .foregroundStyle(Color.inkSoft)
-                .multilineTextAlignment(.center)
             Button("Done", action: close).buttonStyle(PrimaryButtonStyle(fillsWidth: true))
         }
-        .padding(24)
     }
 
     private func failed(_ reason: String) -> some View {
-        VStack(spacing: 16) {
+        message {
             Text("Couldn’t get the recipe").textStyle(.title).foregroundStyle(Color.ink)
             Text(reason).textStyle(.body).foregroundStyle(Color.inkSoft)
         }
-        .multilineTextAlignment(.center)
-        .padding(24)
+    }
+
+    /// Centered, and scrolls when large text doesn't fit.
+    private func message(@ViewBuilder _ content: () -> some View) -> some View {
+        let stack = VStack(spacing: 16, content: content)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(24)
+        return ViewThatFits(in: .vertical) {
+            stack
+            ScrollView { stack }
+        }
     }
 
     @ViewBuilder
