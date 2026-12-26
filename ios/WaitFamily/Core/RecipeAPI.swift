@@ -10,7 +10,7 @@ struct RecipeAPI: Sendable {
         var errorDescription: String? {
             switch self {
             case .offline: "You're offline. Connect to the internet and try again."
-            case .server: "Couldn't load the recipes. Please try again."
+            case .server: "Couldn't reach the family site. Please try again."
             case .notSent: "Couldn't send that. Please try again."
             case .recipeGone: "This recipe is no longer on the family site."
             }

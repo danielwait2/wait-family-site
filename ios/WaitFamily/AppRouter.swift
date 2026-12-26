@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class AppRouter {
-    enum Tab: Hashable { case home, recipes, saved }
+    enum Tab: Hashable { case home, recipes, saved, stories }
 
     enum AddRequest: Identifiable, Hashable {
         case new
