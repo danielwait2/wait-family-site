@@ -22,14 +22,11 @@ struct RecipeAPI: Sendable {
     var baseURL = Self.site
     var fetch: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
 
-    /// On the site but left out of the app until the family finishes them or puts them in its own words.
-    static let heldBack: Set<Int> = [2, 20, 21, 26, 32, 33, 42]
-
     func recipes() async throws -> [Recipe] {
         let (data, status) = try await send(request("api/recipes"))
         guard status == 200 else { throw Failure.server }
         do {
-            return try JSONDecoder().decode(LenientList<Recipe>.self, from: data).elements.filter { !Self.heldBack.contains($0.id) }
+            return try JSONDecoder().decode(LenientList<Recipe>.self, from: data).elements.filter { !HeldBack.recipes.contains($0.id) }
         } catch {
             throw Failure.server
         }

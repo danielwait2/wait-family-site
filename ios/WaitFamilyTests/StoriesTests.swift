@@ -59,6 +59,13 @@ struct FamilyStoryTests {
 }
 
 struct BlogTests {
+    @Test func leavesOutHeldBackPosts() async throws {
+        let numbers = [try #require(HeldBack.posts.first), "249"]
+        let list = numbers.map { #"{"id":"tag:blogger.com,1999:blog-1.post-\#($0)","title":"Post","publishedAt":"2024-09-02"}"# }
+        let posts = try await api(200, #"{"posts":[\#(list.joined(separator: ","))]}"#).blogPosts()
+        #expect(posts.map(\.number) == ["249"])
+    }
+
     @Test func readsPosts() async throws {
         let body = """
         {"posts":[{"id":"a","title":"Hello","contentHtml":"<p>Hi</p>","summary":"Hi","link":"https://phxwaitroom.blogspot.com/a.html",
