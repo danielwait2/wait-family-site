@@ -50,6 +50,11 @@ export default function PrivacyPage() {
           If you use the grocery list, the app adds ingredients to the Apple Reminders list you pick and checks what is
           already on it. That stays between the app and Reminders, and the items stay there if you delete the app.
         </p>
+        <p>
+          If you turn on hands-free cooking, the app uses the microphone to listen for words like &ldquo;next&rdquo; and
+          &ldquo;back&rdquo; while cook mode is open. Your iPhone turns the speech into text itself. Nothing you say is
+          recorded, saved or sent to us, Apple or anyone else.
+        </p>
 
         <h2>Technical information</h2>
         <p>
