@@ -1,5 +1,5 @@
 // The family's public contact address, shown on the Contact and Privacy pages.
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = 'hello@thewaitfamily.com';
 
 const numberFrom = (params, key) => {
   const value = params.get(key);
