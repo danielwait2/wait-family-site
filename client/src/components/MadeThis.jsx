@@ -2,6 +2,7 @@ import { forwardRef, useState } from "react";
 import { apiPost } from "../services/api.js";
 import { readJson, writeJson } from "../lib/storage.js";
 import Icon from "./Icon.jsx";
+import ReportLink from "./ReportLink.jsx";
 
 const NAME_KEY = "madeThisName";
 
@@ -61,6 +62,7 @@ const MadeThis = forwardRef(function MadeThis({ recipe, open, onOpenChange, onCo
                 <span>{formatMonth(item.createdAt)}</span>
               </p>
               {item.note ? <p className="made-this-note">{item.note}</p> : null}
+              <ReportLink query={`recipe=${recipe.id}&note=${item.id}`}>Report this note</ReportLink>
             </li>
           ))}
         </ul>
