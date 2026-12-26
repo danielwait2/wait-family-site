@@ -88,7 +88,7 @@ final class MealPlan {
         try write(updated)
     }
 
-    /// One file per recipe, because some have their photo inside and are large.
+    /// One file per recipe, so changing the plan doesn’t rewrite them all.
     private func keep(_ recipe: Recipe) throws {
         guard recipes[recipe.id] != recipe else { return }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
