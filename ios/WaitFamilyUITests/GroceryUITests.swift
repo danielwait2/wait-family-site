@@ -34,6 +34,7 @@ final class GroceryUITests: XCTestCase {
         let list = app.buttons.matching(identifier: "reminders-list").firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 10))
         capture("3-choose-list")
+        let listName = list.label
         list.tap()
         add(in: app)
         capture("4-added")
@@ -45,9 +46,28 @@ final class GroceryUITests: XCTestCase {
         add(in: app)
         XCTAssertEqual(app.staticTexts["grocery-summary"].label, "Everything was already on the list.")
 
+        let reminders = openReminders()
+        // The amount is in the notes, which are part of the row's label.
+        let garlic = reminders.cells
+            .matching(NSPredicate(format: "label BEGINSWITH 'Garlic, Incomplete, 2 cloves garlic, minced'")).firstMatch
+        if !garlic.waitForExistence(timeout: 5) {
+            reminders.cells.matching(NSPredicate(format: "label BEGINSWITH %@", listName + ",")).firstMatch.tap()
+        }
+        XCTAssertTrue(garlic.waitForExistence(timeout: 10))
+        capture("5-reminders")
+    }
+
+    /// Gets past the questions Reminders asks the first time it opens.
+    @MainActor
+    private func openReminders() -> XCUIApplication {
         let reminders = XCUIApplication(bundleIdentifier: "com.apple.reminders")
         reminders.launch()
-        capture("5-reminders", settle: 5)
+        let deny = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons
+            .matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+        if deny.waitForExistence(timeout: 5) { deny.tap() }
+        let welcome = reminders.buttons["Continue"]
+        if welcome.waitForExistence(timeout: 2) { welcome.tap() }
+        return reminders
     }
 
     @MainActor
