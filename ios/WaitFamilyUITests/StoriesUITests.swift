@@ -7,6 +7,9 @@ final class StoriesUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
+        // A finished timer from the cooking test stays on screen, over the first post.
+        let stop = app.buttons["Stop timer"].firstMatch
+        if stop.waitForExistence(timeout: 2) { stop.tap() }
         app.buttons["Stories"].firstMatch.tap()
 
         let story = app.descendants(matching: .any).matching(identifier: "family-story").firstMatch

@@ -74,16 +74,11 @@ extension Recipe: Codable {
         return text.split(whereSeparator: \.isNewline).map(String.init)
     }
 
-    /// iOS blocks plain http images, so ask for the https version. Uploaded photos arrive as data: links.
+    /// Only photos hosted on the family site. The rest belong to other recipe sites, or were stored in the recipe
+    /// as data: links without a record of where they came from, so the app shows a letter tile instead.
     private static func photoURL(_ text: String?) -> URL? {
-        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
-        if text.hasPrefix("data:image/") { return URL(string: text) }
-        guard var parts = URLComponents(string: text),
-              let scheme = parts.scheme?.lowercased(), ["http", "https"].contains(scheme),
-              parts.host?.isEmpty == false
-        else { return nil }
-        parts.scheme = "https"
-        return parts.url
+        guard let url = text.flatMap({ WebLink.secureURL($0) }), url.host()?.lowercased() == RecipeAPI.site.host() else { return nil }
+        return url
     }
 }
 

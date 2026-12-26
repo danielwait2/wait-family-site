@@ -101,7 +101,9 @@ extension RecipeAPI {
         struct Feed: Decodable { let posts: LenientList<BlogPost> }
         let (data, status) = try await send(request("api/blog/posts"))
         guard status == 200 else { throw Failure.server }
-        return try JSONDecoder().decode(Feed.self, from: data).posts.elements
+        return try JSONDecoder().decode(Feed.self, from: data).posts.elements.filter { post in
+            post.number.map { !HeldBack.posts.contains($0) } ?? true
+        }
     }
 
     /// The post's full text. Uses what the list sent when it's already there.

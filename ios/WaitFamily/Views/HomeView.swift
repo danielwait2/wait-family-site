@@ -25,6 +25,11 @@ struct HomeView: View {
                         }
                     }
                 }
+                HStack(spacing: 24) {
+                    QuietLink("Contact", to: SiteLink.contact)
+                    QuietLink("Privacy", to: SiteLink.privacy)
+                }
+                .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 20)

@@ -292,6 +292,7 @@
 				Core/RecipeFormat.swift,
 				Core/RecipeLink.swift,
 				Core/SharedInbox.swift,
+				Core/WebLink.swift,
 				Core/WebRecipe.swift,
 				Design/Controls.swift,
 				Design/Theme.swift,
