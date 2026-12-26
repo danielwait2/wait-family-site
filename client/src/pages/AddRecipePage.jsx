@@ -116,6 +116,7 @@ export default function AddRecipePage() {
                 <input
                   id="submittedBy"
                   name="submittedBy"
+                  maxLength={100}
                   placeholder="e.g., Sarah Wait"
                   value={form.submittedBy}
                   onChange={handleChange}
@@ -127,6 +128,7 @@ export default function AddRecipePage() {
                 <input
                   id="title"
                   name="title"
+                  maxLength={200}
                   placeholder="e.g., Grandma's Apple Pie"
                   value={form.title}
                   onChange={handleChange}
@@ -138,6 +140,7 @@ export default function AddRecipePage() {
                 <textarea
                   id="description"
                   name="description"
+                  maxLength={5000}
                   placeholder="Where it came from, why you love it, who made it first…"
                   value={form.description}
                   onChange={handleChange}

@@ -4,6 +4,7 @@ import CookMode from "../components/CookMode.jsx";
 import Icon from "../components/Icon.jsx";
 import IngredientList from "../components/IngredientList.jsx";
 import MadeThis from "../components/MadeThis.jsx";
+import ReportLink from "../components/ReportLink.jsx";
 import StepText from "../components/StepText.jsx";
 import { getCachedRecipe } from "../hooks/useRecipes.js";
 import usePageTitle from "../hooks/usePageTitle.js";
@@ -294,6 +295,10 @@ function RecipeDetail({ recipeId }) {
         onOpenChange={setMadeThisOpen}
         onCounted={(likes) => setRecipe((current) => ({ ...current, likes }))}
       />
+
+      <p className="recipe-report">
+        <ReportLink query={`recipe=${recipe.id}`}>Report a problem with this recipe</ReportLink>
+      </p>
 
       {toast ? (
         <div className="toast" role="status">
