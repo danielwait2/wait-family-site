@@ -99,3 +99,11 @@ struct RecipePrintoutTests {
         #expect(RecipePrintout(recipe: recipe, scale: scale).html.contains("Makes 1.5× batch"))
     }
 }
+
+struct SiteLinkTests {
+    @Test func reportsSayWhatTheyAreAbout() {
+        #expect(SiteLink.report(recipe: 12).absoluteString == "https://thewaitfamily.com/support?recipe=12")
+        #expect(SiteLink.report(recipe: 12, note: 5).absoluteString == "https://thewaitfamily.com/support?recipe=12&note=5")
+        #expect(SiteLink.report(story: 3).absoluteString == "https://thewaitfamily.com/support?story=3")
+    }
+}
