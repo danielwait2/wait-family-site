@@ -32,6 +32,8 @@ struct GrocerySheet: View {
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 20)
             }
+            // Starts the finished screen at the top, however far down the ingredients were.
+            .id(result == nil)
             .background(Color.cream)
             .safeAreaInset(edge: .bottom, spacing: 0) { if result == nil { addBar } }
             .navigationTitle("Grocery list")
