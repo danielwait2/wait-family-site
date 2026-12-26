@@ -15,10 +15,15 @@ struct CookModeView: View {
     var onFinish: () -> Void = {}
 
     @Environment(CookProgress.self) private var progress
+    @Environment(KitchenTimers.self) private var timers
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var step: Int?
     @State private var showsIngredients = false
+    @State private var handsFree = HandsFree(listener: .forCooking)
+    /// What the last spoken command did.
+    @State private var reply: String?
 
     private var recipe: Recipe { session.recipe }
     private var current: Int { step ?? progress.nextStep(in: recipe) }
@@ -35,6 +40,7 @@ struct CookModeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             TimerTray()
+            HandsFreeBar(handsFree: handsFree, reply: reply, hasTimer: !StepTimers.durations(in: recipe.steps[current]).isEmpty)
             buttons
         }
         .background(Color.cream)
@@ -43,8 +49,61 @@ struct CookModeView: View {
         .onAppear {
             step = current
             UIApplication.shared.isIdleTimerDisabled = true
+            handsFree.onCommand = perform
         }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            handsFree.turnOff()
+        }
+        .onChange(of: scenePhase) {
+            switch scenePhase {
+            case .background: handsFree.suspend()
+            case .active: handsFree.resume()
+            default: break
+            }
+        }
+        .task(id: reply) {
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { reply = nil }
+        }
+    }
+
+    private func perform(_ command: VoiceCommand) {
+        switch command {
+        case .next:
+            showsIngredients = false
+            if isLast { reply = "That was the last step. Tap Done to finish." } else { advance() }
+        case .back:
+            if showsIngredients { showsIngredients = false } else if current > 0 { move(to: current - 1) }
+        case .step(let number):
+            showsIngredients = false
+            if recipe.steps.indices.contains(number - 1) {
+                move(to: number - 1)
+            } else {
+                reply = "This recipe has \(recipe.steps.count) steps."
+            }
+        case .showIngredients: showsIngredients = true
+        case .hideIngredients: showsIngredients = false
+        case .startTimer(let duration): startTimer(duration)
+        }
+    }
+
+    /// Starts a timer for the length said, or for the only time in the step.
+    private func startTimer(_ spoken: StepTimers.Duration?) {
+        let written = StepTimers.durations(in: recipe.steps[current])
+        guard let duration = spoken ?? (written.count == 1 ? written[0] : nil) else {
+            reply = written.isEmpty ? "Say how long, like “start a 10 minute timer”." : "Say which one, like “start a \(written[0].label) timer”."
+            return
+        }
+        Task {
+            do throws(KitchenTimers.Problem) {
+                try await timers.start(duration, for: recipe.title)
+                reply = "Started a \(duration.label) timer."
+            } catch {
+                reply = error == .notAllowed
+                    ? "Turn on Alarms for Wait Family in Settings to use timers." : "Couldn’t start the timer. Please try again."
+            }
+        }
     }
 
     private var topBar: some View {
@@ -126,10 +185,7 @@ struct CookModeView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(fillsWidth: true))
             } else {
-                Button {
-                    progress.setChecked(true, current, in: .steps, of: recipe)
-                    move(to: current + 1)
-                } label: {
+                Button(action: advance) {
                     HStack(spacing: 8) {
                         Text("Next")
                         Image(systemName: "chevron.right").accessibilityHidden(true)
@@ -140,6 +196,11 @@ struct CookModeView: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 10)
+    }
+
+    private func advance() {
+        progress.setChecked(true, current, in: .steps, of: recipe)
+        move(to: current + 1)
     }
 
     private func move(to index: Int) {

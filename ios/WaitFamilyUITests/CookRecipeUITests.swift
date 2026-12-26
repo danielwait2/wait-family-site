@@ -73,6 +73,38 @@ final class CookRecipeUITests: XCTestCase {
         capture("8-ringing-on-lock-screen")
     }
 
+    /// Speech recognition doesn't run in the simulator, so the app hears a script instead.
+    @MainActor
+    func testHandsFreeCookMode() {
+        let app = XCUIApplication()
+        app.launchEnvironment["WAIT_FAMILY_FAKE_SPEECH"] = "next|step 3|is that the butter|go back|ingredients|close|step 50"
+        app.launch()
+        open(recipe, in: app)
+        app.swipeUp()
+        if app.buttons["Clear checkmarks"].exists { app.buttons["Clear checkmarks"].tap() }
+        app.swipeDown()
+        app.buttons["Start cooking"].tap()
+        XCTAssertTrue(app.staticTexts["cook-step-1"].waitForExistence(timeout: 5))
+        capture("9-hands-free-off")
+        app.buttons["Go hands-free"].tap()
+        XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 3))
+        capture("10-hands-free-listening", settle: 1)
+        for step in ["cook-step-2", "cook-step-3", "cook-step-2"] {
+            let title = app.staticTexts[step]
+            let isShown = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: title)
+            wait(for: [isShown], timeout: 15)
+        }
+        capture("11-hands-free-moved", settle: 1)
+        XCTAssertTrue(app.navigationBars["Ingredients"].waitForExistence(timeout: 10))
+        capture("12-hands-free-ingredients", settle: 1)
+        XCTAssertTrue(app.navigationBars["Ingredients"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "This recipe has")).firstMatch
+            .waitForExistence(timeout: 10))
+        capture("13-hands-free-reply", settle: 0.5)
+        app.buttons["Stop listening"].tap()
+        XCTAssertTrue(app.buttons["Go hands-free"].waitForExistence(timeout: 3))
+    }
+
     /// The iOS 27 simulator refuses alarms without ever asking, so turn them on the way our alert says to.
     @MainActor
     private func turnOnAlarmsInSettings(from app: XCUIApplication) {
