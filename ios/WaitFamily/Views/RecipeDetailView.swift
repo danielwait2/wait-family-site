@@ -69,6 +69,7 @@ struct RecipeDetailView: View {
                     }
                     if recipe.webURL != nil {
                         MadeThisSection(recipe: recipe, notes: notes) { showsMadeThis = true }
+                        QuietLink("Report a problem with this recipe", to: SiteLink.report(recipe: recipe.id))
                     }
                 }
                 .padding(.horizontal, Metrics.gutter)

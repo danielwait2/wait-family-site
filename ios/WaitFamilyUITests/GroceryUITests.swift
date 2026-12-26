@@ -18,6 +18,13 @@ final class GroceryUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 20))
         card.tap()
 
+        // An ingredient checked off in the cooking test would start out as not needed.
+        XCTAssertTrue(app.staticTexts["recipe-title"].waitForExistence(timeout: 5))
+        let clear = app.buttons["Clear checkmarks"]
+        if clear.exists {
+            for _ in 0..<10 where !clear.isHittable { app.swipeUp() }
+            clear.tap()
+        }
         openGroceries(in: app)
         let first = app.buttons.matching(identifier: "grocery-line").firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 5))

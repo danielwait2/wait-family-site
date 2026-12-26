@@ -84,6 +84,7 @@ private struct FamilyStoryCard: View {
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, 4)
             }
+            QuietLink("Report this story", to: SiteLink.report(story: story.id))
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

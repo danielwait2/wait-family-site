@@ -91,8 +91,7 @@ final class SavedRecipes {
 
     func downloadMissingPhotos() async {
         for recipe in recipes {
-            // Photos stored inside the recipe as data: links are already on the phone.
-            guard let source = recipe.imageURL, source.scheme != "data", photoFile(for: recipe) == nil,
+            guard let source = recipe.imageURL, photoFile(for: recipe) == nil,
                   downloading.insert(recipe.id).inserted
             else { continue }
             let data = await downloadPhoto(source)

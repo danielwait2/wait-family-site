@@ -23,13 +23,13 @@ struct RecipeDecodingTests {
     @Test func readsAFullRecipe() throws {
         let value = try recipe("""
         {"id":7,"title":"🥞 german pancakes","description":"Sunday","ingredients":["6 eggs"],"steps":["Bake"],
-         "imageUrl":"http://example.com/a.jpg","category":"breakfast","submittedBy":" Test Cook ","prepTime":5,
+         "imageUrl":"http://thewaitfamily.com/a.jpg","category":"breakfast","submittedBy":" Test Cook ","prepTime":5,
          "cookTime":20,"serves":null,"likes":2,"status":"approved","createdAt":"2026-01-01 00:00:00"}
         """)
         #expect(value.totalMinutes == 25)
         #expect(value.initial == "G")
         #expect(value.cookFirstName == "Test")
-        #expect(value.imageURL?.absoluteString == "https://example.com/a.jpg")
+        #expect(value.imageURL?.absoluteString == "https://thewaitfamily.com/a.jpg")
         #expect(value.serves == nil)
         #expect(value.timesMade == 2)
     }
@@ -42,9 +42,11 @@ struct RecipeDecodingTests {
         #expect(value.serves == nil)
     }
 
-    @Test func keepsPhotosStoredInsideTheRecipe() throws {
-        let value = try recipe(#"{"id":1,"title":"Soup","imageUrl":"data:image/jpeg;base64,/9j/4AAQ"}"#)
-        #expect(value.imageURL?.absoluteString == "data:image/jpeg;base64,/9j/4AAQ")
+    @Test(arguments: [
+        "https://www.example.com/a.jpg", "https://thewaitfamily.com.example.com/a.jpg", "data:image/jpeg;base64,/9j/4AAQ",
+    ])
+    func leavesOutPhotosFromElsewhere(photo: String) throws {
+        #expect(try recipe(#"{"id":1,"title":"Soup","imageUrl":"\#(photo)"}"#).imageURL == nil)
     }
 
     @Test func oneBadRecipeDoesNotHideTheRest() throws {
@@ -151,12 +153,12 @@ struct RecipeStoreTests {
     }
 
     @Test func loadsAndGroupsRecipes() async {
-        let body = #"[{"id":1,"title":"A","category":"dinner","likes":1},{"id":2,"title":"B","category":"dessert","likes":3},{"id":3,"title":"C","category":"dinner"}]"#
+        let body = #"[{"id":1,"title":"A","category":"dinner","likes":1},{"id":4,"title":"B","category":"dessert","likes":3},{"id":3,"title":"C","category":"dinner"}]"#
         let store = RecipeStore(api: Self.api(200, body))
         #expect(store.isLoading)
         await store.refreshIfStale()
-        #expect(store.recent.map(\.id) == [1, 2, 3])
-        #expect(store.favorites.map(\.id) == [2, 1])
+        #expect(store.recent.map(\.id) == [1, 4, 3])
+        #expect(store.favorites.map(\.id) == [4, 1])
         #expect(store.categories.map(\.category) == [.dinner, .dessert])
         #expect(store.categories.map(\.count) == [2, 1])
     }

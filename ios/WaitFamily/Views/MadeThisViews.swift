@@ -19,18 +19,21 @@ struct MadeThisSection: View {
                 .buttonStyle(SecondaryButtonStyle())
             ForEach(notes) { note in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(note.name ?? "Someone in the family").textStyle(.bodyBold).foregroundStyle(Color.ink)
-                    if let month = note.month() {
-                        Text(month).textStyle(.caption).foregroundStyle(Color.inkFaint)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(note.name ?? "Someone in the family").textStyle(.bodyBold).foregroundStyle(Color.ink)
+                        if let month = note.month() {
+                            Text(month).textStyle(.caption).foregroundStyle(Color.inkFaint)
+                        }
+                        if let text = note.note {
+                            Text(text).textStyle(.body).foregroundStyle(Color.inkSoft)
+                        }
                     }
-                    if let text = note.note {
-                        Text(text).textStyle(.body).foregroundStyle(Color.inkSoft)
-                    }
+                    .accessibilityElement(children: .combine)
+                    QuietLink("Report this note", to: SiteLink.report(recipe: recipe.id, note: note.id))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
                 .background(Color.linen, in: .rect(cornerRadius: Metrics.radius))
-                .accessibilityElement(children: .combine)
             }
         }
         .padding(.top, 24)

@@ -20,12 +20,12 @@ struct RecipePhoto: View {
                     Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
                 } else {
                     RadialGradient(
-                        colors: [.accentGlow, .linen], center: UnitPoint(x: 0.3, y: 0.2), startRadius: 0, endRadius: 260
+                        colors: [tone.glow, .linen], center: UnitPoint(x: 0.3, y: 0.2), startRadius: 0, endRadius: 260
                     )
                     .overlay {
                         Text(recipe.initial)
                             .font(Font(Typeface.display.font(size: letterSize, weight: 600)))
-                            .foregroundStyle(Color.accent)
+                            .foregroundStyle(tone.letter)
                     }
                 }
             }
@@ -37,6 +37,12 @@ struct RecipePhoto: View {
                 image = await PhotoLoader.image(at: url, maxPixels: maxPixels)
             }
     }
+
+    /// Neighboring recipes get different tiles, and each recipe keeps its own.
+    private var tone: (glow: Color, letter: Color) {
+        let tones: [(Color, Color)] = [(.accentGlow, .accent), (.sageSoft, .sage), (.accentSoft, .accentInk)]
+        return tones[Int(recipe.id.magnitude % UInt(tones.count))]
+    }
 }
 
 enum PhotoLoader {
@@ -45,8 +51,8 @@ enum PhotoLoader {
     static func data(at url: URL) async -> Data? {
         let request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 30)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              // Saved photos and photos stored inside the recipe as data: links have no HTTP status.
-              url.isFileURL || url.scheme == "data" || (response as? HTTPURLResponse)?.statusCode == 200,
+              // Saved photos have no HTTP status.
+              url.isFileURL || (response as? HTTPURLResponse)?.statusCode == 200,
               let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0
         else { return nil }
         return data

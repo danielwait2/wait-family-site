@@ -15,10 +15,19 @@ struct TypefaceTests {
 }
 
 struct PhotoLoaderTests {
-    @Test func loadsPhotosStoredInsideTheRecipe() async throws {
-        let png = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).pngData { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
+    private let png = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4))
+        .pngData { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
+
+    @Test func loadsSavedPhotos() async throws {
+        let file = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        try png.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PhotoLoader.image(at: file, maxPixels: 4) != nil)
+    }
+
+    @Test func leavesOutPhotosStoredInsideTheRecipe() async throws {
         let url = try #require(URL(string: "data:image/png;base64,\(png.base64EncodedString())"))
-        #expect(await PhotoLoader.image(at: url, maxPixels: 4) != nil)
+        #expect(await PhotoLoader.image(at: url, maxPixels: 4) == nil)
     }
 }
 
